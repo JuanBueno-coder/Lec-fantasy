@@ -527,13 +527,13 @@ watch(() => route.params.id, (id) => {
   mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
   filter: brightness(0.9);
 }
-/* Posición de cada rol sobre la Grieta: top por la calle de arriba, mid en el centro,
-   jungla en la del lado azul y la pareja de bot abajo a la derecha */
-.s-TOP { left: 14%; top: 17%; }
-.s-JNG { left: 25%; top: 58%; }
-.s-MID { left: 55%; top: 40%; }
-.s-SUP { left: 58%; top: 86%; }
-.s-ADC { left: 86%; top: 68%; }
+/* Posición de cada rol sobre la Grieta: top en la calle de arriba, jungla en la del lado azul,
+   mid en el centro y la pareja de bot (support y ADC) en la calle de abajo */
+.s-TOP { left: 13%; top: 18%; }
+.s-JNG { left: 27%; top: 60%; }
+.s-MID { left: 50%; top: 48%; }
+.s-SUP { left: 64%; top: 87%; }
+.s-ADC { left: 86%; top: 87%; }
 
 .texto-pend { flex: 1; display: flex; flex-direction: column; font-size: 0.84rem; line-height: 1.3; }
 .x { background: none; border: 0; color: var(--texto-3); cursor: pointer; padding: 4px; }
@@ -571,10 +571,10 @@ watch(() => route.params.id, (id) => {
 @media (max-width: 760px) {
   .mapa-tarjeta { padding: 10px; }
   .mapa { aspect-ratio: 1 / 1; }
-  .s-TOP { left: 17%; top: 17%; }
-  .s-JNG { left: 22%; top: 52%; }
-  .s-MID { left: 56%; top: 36%; }
-  .s-SUP { left: 45%; top: 84%; }
-  .s-ADC { left: 82%; top: 68%; }
+  .s-TOP { left: 15%; top: 17%; }
+  .s-JNG { left: 25%; top: 60%; }
+  .s-MID { left: 50%; top: 46%; }
+  .s-SUP { left: 60%; top: 86%; }
+  .s-ADC { left: 85%; top: 86%; }
 }
 </style>
