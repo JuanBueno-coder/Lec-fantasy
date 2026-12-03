@@ -47,7 +47,7 @@ function salir() {
 <style scoped>
 .admin { display: flex; min-height: 100vh; }
 .lateral {
-  width: 260px; flex-shrink: 0; background: var(--tarjeta); border-right: 1px solid var(--borde);
+  width: 260px; flex-shrink: 0; background: var(--tarjeta-velo); border-right: 1px solid var(--borde);
   padding: 28px 20px; display: flex; flex-direction: column; gap: 28px;
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
 }
@@ -64,7 +64,7 @@ function salir() {
 .barra-movil { display: none; }
 .hamburguesa { background: none; border: 1px solid var(--borde); color: var(--texto); border-radius: 8px; padding: 6px 10px; font-size: 1.1rem; cursor: pointer; }
 @media (max-width: 900px) {
-  .lateral { position: fixed; left: 0; top: 0; z-index: 40; transform: translateX(-100%); transition: transform 0.2s; box-shadow: var(--sombra); }
+  .lateral { position: fixed; left: 0; top: 0; z-index: 40; transform: translateX(-100%); transition: transform 0.2s; box-shadow: var(--sombra); background: var(--tarjeta); }
   .lateral.abierto { transform: none; }
   .barra-movil { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--borde); background: var(--tarjeta); }
   .contenido { padding: 24px 16px 48px; }

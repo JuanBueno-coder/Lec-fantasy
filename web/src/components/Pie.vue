@@ -29,7 +29,7 @@ const anio = new Date().getFullYear()
 </script>
 
 <style scoped>
-.pie { background: var(--fondo-2); border-top: 1px solid var(--borde); padding: 32px 0 20px; margin-top: auto; }
+.pie { background: var(--capa-translucida); border-top: 1px solid var(--borde); padding: 32px 0 20px; margin-top: auto; }
 .columnas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .columnas p { margin: 0 0 4px; }
 .copy { margin-top: 24px; margin-bottom: 0; }

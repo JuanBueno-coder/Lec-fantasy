@@ -29,6 +29,17 @@
   --base-azul: #1d3a63;
   --base-roja: #5a1c1c;
 
+  /* Textura del fondo (grano, viñeta y brillos) y profundidad de las tarjetas */
+  --brillo-acento: 16%;
+  --brillo-acento-bajo: 6%;
+  --brillo-frio: rgba(110, 120, 255, 0.10);
+  --vineta: rgba(0, 0, 0, 0.65);
+  --grano: 0.22;
+  --tarjeta-velo: color-mix(in srgb, var(--tarjeta) 88%, transparent);
+  --tarjeta-brillo: rgba(255, 255, 255, 0.035);
+  --tarjeta-sombra: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 48px -24px rgba(0, 0, 0, 0.8);
+  --capa-translucida: color-mix(in srgb, var(--fondo-2) 78%, transparent);
+
   /* El acento real lo pone utils/tema.js; esto es solo el valor de arranque */
   --acento: #ff6b1a;
   --acento-tinta: #ff7a30;
@@ -57,6 +68,16 @@
   --mapa-rio: #bfdcef;
   --base-azul: #b9d3f2;
   --base-roja: #f3c4c4;
+
+  --brillo-acento: 10%;
+  --brillo-acento-bajo: 4%;
+  --brillo-frio: rgba(80, 100, 255, 0.06);
+  --vineta: rgba(16, 20, 27, 0.10);
+  --grano: 0.45;
+  --tarjeta-velo: color-mix(in srgb, var(--tarjeta) 92%, transparent);
+  --tarjeta-brillo: transparent;
+  --tarjeta-sombra: 0 1px 2px rgba(16, 20, 27, 0.04), 0 18px 40px -24px rgba(16, 20, 27, 0.22);
+  --capa-translucida: color-mix(in srgb, var(--fondo-2) 82%, transparent);
 }
 
 :root {
@@ -74,8 +95,11 @@
 
 html, body { margin: 0; padding: 0; }
 
+/* El color de fondo va en <html>; el body es transparente para que se vea la textura */
+html { background: var(--fondo); transition: background-color 0.2s; }
+
 body {
-  background: var(--fondo);
+  background: transparent;
   color: var(--texto);
   font-family: var(--fuente);
   font-size: 15px;
@@ -84,6 +108,32 @@ body {
   /* Cifras alineadas en marcadores y tablas */
   font-variant-numeric: lining-nums;
   transition: background-color 0.2s, color 0.2s;
+}
+
+/*
+ * Textura del fondo en todas las vistas, fija detrás del contenido:
+ * brillos suaves del color de acento arriba, viñeta en los bordes y grano fino de película.
+ */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  background:
+    radial-gradient(ellipse 55% 45% at 12% 0%, color-mix(in srgb, var(--acento) var(--brillo-acento), transparent), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 92% 8%, var(--brillo-frio), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, color-mix(in srgb, var(--acento) var(--brillo-acento-bajo), transparent), transparent 70%),
+    radial-gradient(ellipse 90% 80% at 50% 40%, transparent 55%, var(--vineta) 100%);
+}
+body::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  opacity: var(--grano);
+  mix-blend-mode: soft-light;
 }
 
 ::selection { background: var(--acento-medio); }
@@ -220,11 +270,14 @@ p { margin: 0 0 1em; }
 
 /* ---------- Tarjetas ---------- */
 .tarjeta {
-  background: var(--tarjeta);
+  /* Algo translúcida, con un filo de luz arriba y sombra: deja intuir la textura del fondo */
+  background: linear-gradient(180deg, var(--tarjeta-brillo), transparent 120px), var(--tarjeta-velo);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
+  box-shadow: var(--tarjeta-sombra);
   padding: 20px;
 }
+.tarjeta .tarjeta { box-shadow: none; }
 .tarjeta-acento { border-color: var(--acento-borde); }
 .tarjeta-clara { background: var(--tarjeta-2); }
 .tarjeta h2, .tarjeta h3 { margin-bottom: 0.7em; }
