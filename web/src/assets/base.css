@@ -23,11 +23,6 @@
   --amarillo: #f5c542;
   --velo: rgba(0, 0, 0, 0.72);
   --sombra: 0 18px 50px rgba(0, 0, 0, 0.55);
-  --mapa-fondo: #0d120e;
-  --mapa-carril: #1a261c;
-  --mapa-rio: #15303f;
-  --base-azul: #1d3a63;
-  --base-roja: #5a1c1c;
 
   /* Textura del fondo (grano, viñeta y brillos) y profundidad de las tarjetas */
   --brillo-acento: 16%;
@@ -63,11 +58,6 @@
   --amarillo: #a77a00;
   --velo: rgba(16, 20, 27, 0.45);
   --sombra: 0 18px 50px rgba(16, 20, 27, 0.16);
-  --mapa-fondo: #eaf1ea;
-  --mapa-carril: #d3e3d4;
-  --mapa-rio: #bfdcef;
-  --base-azul: #b9d3f2;
-  --base-roja: #f3c4c4;
 
   --brillo-acento: 10%;
   --brillo-acento-bajo: 4%;

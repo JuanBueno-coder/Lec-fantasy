@@ -41,19 +41,16 @@
             </span>
           </div>
 
+          <!-- La Grieta del Invocador: la imagen cuadrada centrada y, a los lados, la misma difuminada -->
           <div class="mapa">
-            <svg class="carriles" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M9 91 V9 H91" class="carril" />
-              <path d="M9 91 H91 V9" class="carril" />
-              <path d="M9 91 L91 9" class="carril medio" />
-              <path d="M14 26 C 34 44, 56 58, 74 92" class="rio" />
-            </svg>
-            <span class="base azul" />
-            <span class="base roja" />
-            <FichaMapa v-for="s in TITULARES" :key="s" :class="`s-${s}`" :hueco="s" :item="porSlot[s]"
-                       :editable="propio && editable" :seleccionada="seleccion === s"
-                       :destino="!!seleccion && seleccion !== s && admiteMovimiento(seleccion, s)"
-                       :mejora="mejoraDe(porSlot[s])" :ruta-mercado="rutaMercado(s)" @pulsar="pulsar(s)" />
+            <img :src="mapaGrieta" alt="" class="mapa-relleno" aria-hidden="true" />
+            <div class="mapa-campo">
+              <img :src="mapaGrieta" alt="Mapa de la Grieta del Invocador" class="mapa-imagen" />
+              <FichaMapa v-for="s in TITULARES" :key="s" :class="`s-${s}`" :hueco="s" :item="porSlot[s]"
+                         :editable="propio && editable" :seleccionada="seleccion === s"
+                         :destino="!!seleccion && seleccion !== s && admiteMovimiento(seleccion, s)"
+                         :mejora="mejoraDe(porSlot[s])" :ruta-mercado="rutaMercado(s)" @pulsar="pulsar(s)" />
+            </div>
           </div>
         </section>
 
@@ -269,6 +266,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Alerta from '../../components/Alerta.vue'
 import FichaMapa from '../../components/FichaMapa.vue'
+import mapaGrieta from '../../assets/mapa-grieta.webp'
 import GraficoBarras from '../../components/GraficoBarras.vue'
 import Icono from '../../components/Icono.vue'
 import ModalReporte from '../../components/ModalReporte.vue'
@@ -511,21 +509,31 @@ watch(() => route.params.id, (id) => {
 .acciones-sel { margin-left: auto; gap: 8px; }
 .mapa {
   position: relative; aspect-ratio: 16 / 10.5; border-radius: var(--radio-peque); overflow: hidden;
-  background: var(--mapa-fondo); border: 1px solid var(--borde);
+  background: #0d140f; border: 1px solid var(--borde); container-type: size;
 }
-.carriles { position: absolute; inset: 0; width: 100%; height: 100%; }
-.carril { fill: none; stroke: var(--mapa-carril); stroke-width: 26px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.carril.medio { stroke-width: 22px; }
-.rio { fill: none; stroke: var(--mapa-rio); stroke-width: 16px; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: 0.9; }
-.base { position: absolute; width: 74px; height: 74px; border-radius: 50%; transform: translate(-50%, -50%); }
-.base.azul { left: 7%; top: 91%; background: var(--base-azul); box-shadow: 0 0 0 1px color-mix(in srgb, #5b8fd6 40%, transparent); }
-.base.roja { left: 93%; top: 9%; background: var(--base-roja); box-shadow: 0 0 0 1px color-mix(in srgb, #d65b5b 40%, transparent); }
-/* Posición de cada rol sobre el mapa */
-.s-TOP { left: 14%; top: 22%; }
-.s-JNG { left: 30%; top: 58%; }
-.s-MID { left: 50%; top: 40%; }
-.s-SUP { left: 63%; top: 80%; }
-.s-ADC { left: 85%; top: 70%; }
+/* Relleno de los lados: el mismo mapa, ampliado, difuminado y oscurecido */
+.mapa-relleno {
+  position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover;
+  filter: blur(22px) saturate(1.15) brightness(0.6); pointer-events: none;
+}
+/* El mapa entero (cuadrado) centrado; las fichas se colocan en % sobre él */
+.mapa-campo {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(100cqw, 100cqh); height: min(100cqw, 100cqh);
+}
+.mapa-imagen {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  filter: brightness(0.9);
+}
+/* Posición de cada rol sobre la Grieta: top en la calle de arriba, jungla en la del lado azul,
+   mid en el centro y la pareja de bot (support y ADC) en la calle de abajo */
+.s-TOP { left: 13%; top: 18%; }
+.s-JNG { left: 27%; top: 60%; }
+.s-MID { left: 50%; top: 48%; }
+.s-SUP { left: 64%; top: 87%; }
+.s-ADC { left: 86%; top: 87%; }
 
 .texto-pend { flex: 1; display: flex; flex-direction: column; font-size: 0.84rem; line-height: 1.3; }
 .x { background: none; border: 0; color: var(--texto-3); cursor: pointer; padding: 4px; }
@@ -562,12 +570,11 @@ watch(() => route.params.id, (id) => {
 .resumen { display: flex; flex-direction: column; gap: 10px; }
 @media (max-width: 760px) {
   .mapa-tarjeta { padding: 10px; }
-  .mapa { aspect-ratio: 1 / 1.22; }
-  .base { width: 48px; height: 48px; }
-  .s-TOP { left: 20%; top: 14%; }
-  .s-JNG { left: 23%; top: 50%; }
-  .s-MID { left: 56%; top: 33%; }
-  .s-SUP { left: 45%; top: 85%; }
-  .s-ADC { left: 79%; top: 64%; }
+  .mapa { aspect-ratio: 1 / 1; }
+  .s-TOP { left: 15%; top: 17%; }
+  .s-JNG { left: 25%; top: 60%; }
+  .s-MID { left: 50%; top: 46%; }
+  .s-SUP { left: 60%; top: 86%; }
+  .s-ADC { left: 85%; top: 86%; }
 }
 </style>
