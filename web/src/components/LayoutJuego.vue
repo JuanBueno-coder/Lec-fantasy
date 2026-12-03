@@ -118,7 +118,7 @@ watch(() => route.fullPath, cerrarMenu)
 <style scoped>
 .layout { min-height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; width: 100%; }
-.cabecera { background: var(--fondo-2); border-bottom: 1px solid var(--borde); position: sticky; top: 0; z-index: 30; }
+.cabecera { background: var(--capa-translucida); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--borde); position: sticky; top: 0; z-index: 30; }
 .cabecera-in { display: flex; align-items: center; gap: 28px; height: var(--alto-cabecera); }
 .nav { display: flex; gap: 4px; height: 100%; }
 .nav a {
@@ -161,7 +161,7 @@ a.pastilla:hover { text-decoration: none; filter: brightness(1.1); }
 .opcion-liga.activa { color: var(--acento-tinta) !important; font-weight: 700; }
 .nav-movil {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: none;
-  background: var(--fondo-2); border-top: 1px solid var(--borde); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  background: var(--capa-translucida); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--borde); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
 }
 .nav-movil a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; color: var(--texto-3); font-size: 0.6rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .nav-movil a:hover { text-decoration: none; }

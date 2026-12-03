@@ -69,7 +69,7 @@ onBeforeUnmount(() => {
 .layout { min-height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; }
 .cabecera {
-  background: var(--fondo-2); border-bottom: 1px solid var(--borde); position: sticky; top: 0; z-index: 20;
+  background: var(--capa-translucida); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--borde); position: sticky; top: 0; z-index: 20;
   transition: background-color 0.35s, border-color 0.35s, backdrop-filter 0.35s;
 }
 .cabecera-in { display: flex; align-items: center; gap: 24px; padding-top: 14px; padding-bottom: 14px; }

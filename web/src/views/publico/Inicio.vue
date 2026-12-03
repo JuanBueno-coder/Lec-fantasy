@@ -456,7 +456,7 @@ onBeforeUnmount(() => {
 @keyframes bajar { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
 /* ---------- Cinta ---------- */
-.cinta { border-block: 1px solid var(--borde); background: var(--fondo-2); overflow: hidden; padding: 18px 0; }
+.cinta { border-block: 1px solid var(--borde); background: var(--capa-translucida); overflow: hidden; padding: 18px 0; }
 .cinta-pista { display: flex; width: max-content; animation: deslizar 38s linear infinite; }
 .cinta span { font-family: var(--fuente-titulo); font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(1rem, 1.8vw, 1.35rem); color: var(--texto-2); white-space: nowrap; display: inline-flex; align-items: center; }
 .cinta i { font-style: normal; color: var(--acento-tinta); font-size: 0.6em; margin: 0 28px; }
@@ -509,7 +509,7 @@ onBeforeUnmount(() => {
 .paso-foto-movil { display: none; }
 
 /* ---------- Reglas ---------- */
-.reglas { background: var(--fondo-2); border-block: 1px solid var(--borde); }
+.reglas { background: var(--capa-translucida); border-block: 1px solid var(--borde); }
 .puntos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--borde); border: 1px solid var(--borde); border-radius: var(--radio); overflow: hidden; }
 .punto { background: var(--tarjeta); padding: 26px 22px; display: flex; flex-direction: column; gap: 6px; transition: background 0.25s; }
 .punto:hover { background: var(--tarjeta-2); }
@@ -545,7 +545,7 @@ onBeforeUnmount(() => {
 .leer { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--acento-tinta); }
 
 /* ---------- Final ---------- */
-.final { position: relative; padding: clamp(80px, 11vw, 140px) 0 28px; background: radial-gradient(ellipse at 80% 40%, var(--acento-suave), transparent 60%), var(--fondo); border-top: 1px solid var(--borde); }
+.final { position: relative; padding: clamp(80px, 11vw, 140px) 0 28px; background: radial-gradient(ellipse at 80% 40%, var(--acento-suave), transparent 60%); border-top: 1px solid var(--borde); }
 .final-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(40px, 6vw, 90px); align-items: center; }
 .final-titulo { font-size: clamp(2rem, 4.2vw, 3.6rem); line-height: 1; margin-bottom: 0.45em; }
 .final .lead { margin-bottom: 30px; }
