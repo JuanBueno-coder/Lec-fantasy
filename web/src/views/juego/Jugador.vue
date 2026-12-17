@@ -33,13 +33,17 @@
           <span class="micro">Evolución del precio</span>
           <GraficoLinea class="mt" :datos="precio" :formato="millones" descripcion="Evolución del precio"
                         vacio="El precio aún no ha cambiado: se actualiza al cerrar cada jornada." />
-          <span class="micro bloque-micro">Puntos por partida · últimas {{ barras.length }}</span>
-          <GraficoBarras class="mt" :datos="barras" :formato="(v) => puntos(v) + ' pts'" />
-          <div v-if="m" class="grid grid-4 medias">
-            <div><span class="micro">K / D / A</span><b>{{ decimal(m.kills) }} / {{ decimal(m.deaths) }} / {{ decimal(m.assists) }}</b></div>
-            <div><span class="micro">CS</span><b>{{ decimal(m.cs) }}</b></div>
-            <div><span class="micro">Visión</span><b>{{ decimal(m.vision) }}</b></div>
-            <div><span class="micro">Victorias</span><b>{{ Math.round(m.victorias * 100) }} %</b></div>
+          <span class="micro bloque-micro">Puntos por partida · últimas {{ ultimas.length }}</span>
+          <GraficoBarras class="grafico-partidas" :datos="barras" :alto="130" inclinar ver-media :formato="(v) => decimal(v) + ' pts'"
+                         @pulsar="(d) => d.partidaId && router.push(`/partidas/${d.partidaId}`)" />
+          <p v-if="deAntes" class="tenue nota">
+            {{ deAntes === ultimas.length ? 'Son' : `Incluye ${deAntes}` }} de la temporada anterior: no cuentan para los puntos de esta.
+          </p>
+          <div v-if="mu" class="grid grid-4 medias">
+            <div><span class="micro">K / D / A</span><b>{{ decimal(mu.kills) }} / {{ decimal(mu.deaths) }} / {{ decimal(mu.assists) }}</b></div>
+            <div><span class="micro">CS</span><b>{{ decimal(mu.cs) }}</b></div>
+            <div><span class="micro">Visión</span><b>{{ decimal(mu.vision) }}</b></div>
+            <div><span class="micro">Victorias</span><b>{{ Math.round(mu.victorias * 100) }} %</b></div>
           </div>
         </section>
 
@@ -102,7 +106,7 @@ import { useJuego } from '../../stores/juego'
 import {
   decimal, fecha, mediaJugador, millones, NOMBRE_POSICION, puntos, variacion
 } from '../../utils/formato'
-import { barrasPartidas, medias, seriePrecio } from '../../utils/graficos'
+import { barrasPartidas, medias, seriePrecio, ultimasPartidas } from '../../utils/graficos'
 
 const route = useRoute()
 const router = useRouter()
@@ -114,7 +118,11 @@ const aviso = ref('')
 const j = computed(() => datos.value?.jugador)
 const var_ = computed(() => variacion(j.value))
 const precio = computed(() => seriePrecio(datos.value))
-const barras = computed(() => barrasPartidas(datos.value?.historial))
+// Esta temporada y, si faltan, las últimas de la anterior
+const ultimas = computed(() => ultimasPartidas(datos.value))
+const deAntes = computed(() => ultimas.value.filter((e) => !e.partidaId).length)
+const barras = computed(() => barrasPartidas(ultimas.value))
+const mu = computed(() => medias(ultimas.value))
 const m = computed(() => medias(datos.value?.historial))
 
 function alFichar({ titular }) {
@@ -153,7 +161,9 @@ watch(() => route.params.id, (id) => { if (id && route.name === 'jugador') carga
 .cifras > div { display: flex; flex-direction: column; gap: 2px; }
 .cifras .cifra { font-size: 1.9rem; }
 .var { font-size: 0.78rem; }
-.bloque-micro { display: block; margin-top: 22px; }
+.grafico-partidas { margin-top: 34px; }
+.nota { margin: 10px 0 0; font-size: 0.76rem; }
+.bloque-micro { display: block; margin-top: 40px; }
 .medias { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--borde); }
 .medias > div { display: flex; flex-direction: column; gap: 2px; }
 @media (max-width: 640px) {

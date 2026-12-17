@@ -74,8 +74,8 @@
           <GraficoLinea class="mt-s" :datos="seriePrecio(detalle)" :formato="millones"
                         vacio="El precio aún no ha cambiado." />
 
-          <span class="micro bloque">Puntos por partida</span>
-          <GraficoBarras class="mt-s" :datos="barrasPartidas(detalle.historial, 8)" :formato="(v) => puntos(v) + ' pts'" />
+          <span class="micro bloque">Puntos por partida<template v-if="ultimasPartidas(detalle, 10).some((e) => !e.partidaId)"> · incluye la temporada anterior</template></span>
+          <GraficoBarras class="mt-s" :datos="barrasPartidas(ultimasPartidas(detalle, 10))" inclinar :formato="(v) => puntos(v) + ' pts'" />
 
           <span class="micro bloque">Últimas partidas</span>
           <div class="ultimas">
@@ -86,7 +86,7 @@
               <span>{{ e.kills }}/{{ e.deaths }}/{{ e.assists }}</span>
               <span>{{ puntos(e.puntos) }} pts</span>
             </RouterLink>
-            <span v-if="!detalle.historial.length" class="tenue">Sin partidas todavía.</span>
+            <span v-if="!detalle.historial.length" class="tenue">Sin partidas esta temporada.</span>
           </div>
 
           <RouterLink :to="`/jugadores/${detalle.jugador.id}`" class="btn btn-bloque mt">Ver ficha y fichar →</RouterLink>
@@ -106,7 +106,7 @@ import InsigniaEquipo from '../../components/InsigniaEquipo.vue'
 import { api } from '../../api/cliente'
 import { decimal, mediaJugador, millones, POSICIONES, puntos, variacion } from '../../utils/formato'
 import { siglasEquipo } from '../../utils/equipos'
-import { barrasPartidas, medias, seriePrecio } from '../../utils/graficos'
+import { barrasPartidas, medias, seriePrecio, ultimasPartidas } from '../../utils/graficos'
 
 const COLUMNAS = [
   { id: 'nickname', texto: 'Jugador', orden: true },

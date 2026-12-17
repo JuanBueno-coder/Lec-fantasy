@@ -45,10 +45,11 @@ public final class CatalogoDtos {
         }
     }
 
-    /** temporadas: resumen de las anteriores, por split (solo informativo). */
+    /** temporadas: resumen de las anteriores, por split; partidasAnteriores: sus últimas partidas en ellas (solo informativo). */
     public record JugadorDetalleDto(JugadorDto jugador, List<EstadisticaDto> historial,
                                     List<ValorHistoricoDto> historialValor,
-                                    List<TemporadaDtos.HistoricoDto> temporadas) {
+                                    List<TemporadaDtos.HistoricoDto> temporadas,
+                                    List<TemporadaDtos.PartidaAnteriorDto> partidasAnteriores) {
     }
 
     /** Un punto de la gráfica de evolución del precio. */

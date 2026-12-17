@@ -28,7 +28,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 /**
- * Trae de Leaguepedia la temporada anterior y la guarda resumida por split (jugadores y equipos).
+ * Trae de Leaguepedia la temporada anterior y la guarda resumida por split (jugadores y equipos), más las partidas
+ * de cada jugador para la gráfica de su ficha.
  * Es solo historial: no crea jornadas ni partidas, así que no da puntos a nadie.
  */
 @Service
@@ -41,6 +42,7 @@ public class HistoricoService {
     private final EquipoProRepository equiposPro;
     private final HistoricoJugadorRepository historicoJugadores;
     private final HistoricoEquipoRepository historicoEquipos;
+    private final HistoricoPartidaRepository historicoPartidas;
     private final ActividadService actividad;
     private final AppProperties.Temporada config;
     private final TransactionTemplate tx;
@@ -55,13 +57,15 @@ public class HistoricoService {
 
     public HistoricoService(LeaguepediaClient leaguepedia, JugadorRealRepository jugadores,
                             EquipoProRepository equiposPro, HistoricoJugadorRepository historicoJugadores,
-                            HistoricoEquipoRepository historicoEquipos, ActividadService actividad,
+                            HistoricoEquipoRepository historicoEquipos,
+                            HistoricoPartidaRepository historicoPartidas, ActividadService actividad,
                             AppProperties props, PlatformTransactionManager transacciones) {
         this.leaguepedia = leaguepedia;
         this.jugadores = jugadores;
         this.equiposPro = equiposPro;
         this.historicoJugadores = historicoJugadores;
         this.historicoEquipos = historicoEquipos;
+        this.historicoPartidas = historicoPartidas;
         this.actividad = actividad;
         this.config = props.temporada();
         this.tx = new TransactionTemplate(transacciones);
@@ -124,6 +128,7 @@ public class HistoricoService {
 
         List<HistoricoJugador> filasJugador = new ArrayList<>();
         List<HistoricoEquipo> filasEquipo = new ArrayList<>();
+        List<HistoricoPartida> filasPartida = new ArrayList<>();
         Set<String> sinFicha = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         int partidas = 0;
         int orden = 0;
@@ -175,6 +180,7 @@ public class HistoricoService {
                     h.setCs(h.getCs() + e.getCs());
                     h.setVisionScore(h.getVisionScore() + e.getVisionScore());
                     h.setPuntos(h.getPuntos().add(e.getPuntosFantasy()));
+                    filasPartida.add(partida(jugador, split.getKey().nombre(), l, e, rival(l, lineas)));
                 }
             }
             for (HistoricoJugador h : deJugador.values()) {
@@ -193,13 +199,38 @@ public class HistoricoService {
 
         historicoJugadores.borrarTemporada(config.anterior());
         historicoEquipos.borrarTemporada(config.anterior());
+        historicoPartidas.borrarTemporada(config.anterior());
         historicoJugadores.saveAll(filasJugador);
         historicoEquipos.saveAll(filasEquipo);
+        historicoPartidas.saveAll(filasPartida);
         int numJugadores = (int) filasJugador.stream().map(h -> h.getJugador().getId()).distinct().count();
         int numEquipos = (int) filasEquipo.stream().map(h -> h.getEquipo().getId()).distinct().count();
         actividad.registrar(admin, TipoActividad.IMPORTACION, admin.nombre() + " trajo de Leaguepedia el historial de "
                 + config.anterior() + ": " + partidas + " partidas, " + numJugadores + " jugadores y " + numEquipos + " equipos");
         return new ImportacionDto(partidas, numJugadores, numEquipos, List.copyOf(sinFicha));
+    }
+
+    private HistoricoPartida partida(JugadorReal jugador, String split, StatLine l, EstadisticaJugadorPartida e, String rival) {
+        HistoricoPartida h = new HistoricoPartida();
+        h.setJugador(jugador);
+        h.setTemporada(config.anterior());
+        h.setSplit(split);
+        h.setFecha(l.fechaHora());
+        h.setRival(rival);
+        h.setCampeon(e.getCampeon());
+        h.setKills(e.getKills());
+        h.setDeaths(e.getDeaths());
+        h.setAssists(e.getAssists());
+        h.setCs(e.getCs());
+        h.setVisionScore(e.getVisionScore());
+        h.setVictoria(e.isVictoria());
+        h.setPuntos(e.getPuntosFantasy());
+        return h;
+    }
+
+    private static String rival(StatLine l, List<StatLine> partida) {
+        return partida.stream().map(o -> o.equipo().trim()).filter(e -> !e.equalsIgnoreCase(l.equipo().trim()))
+                .findFirst().orElse(null);
     }
 
     private static String clave(String nickname) {

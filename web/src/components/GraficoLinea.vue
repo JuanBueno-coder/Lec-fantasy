@@ -11,7 +11,10 @@
     <!-- Los puntos van en HTML para que no se deformen con el SVG estirado -->
     <template v-if="datos.length > 1">
       <span v-if="activo !== null" class="punto" :style="posPunto(activo)" />
-      <span v-else class="punto final" :style="posPunto(datos.length - 1)" />
+      <template v-else>
+        <span v-for="i in marcados" :key="i" class="punto" :style="posPunto(i)" />
+      </template>
+      <span v-if="activo === null" class="etiqueta-inicio" :style="posPunto(0)">{{ formato(datos[0].valor) }}</span>
       <span v-if="activo === null" class="etiqueta-final" :style="posPunto(datos.length - 1)">
         {{ formato(datos[datos.length - 1].valor) }}
       </span>
@@ -19,6 +22,7 @@
         <span class="micro">{{ datos[activo].etiqueta }}</span>
         <b>{{ formato(datos[activo].valor) }}</b>
       </div>
+      <div class="eje-x"><span>{{ datos[0].etiqueta }}</span><span>{{ datos[datos.length - 1].etiqueta }}</span></div>
     </template>
     <p v-else class="tenue sin-datos">{{ vacio }}</p>
   </div>
@@ -45,6 +49,10 @@ const rango = computed(() => {
   let min = Math.min(...vs)
   let max = Math.max(...vs)
   if (min === max) { min -= 1; max += 1 }
+  // Ventana mínima del 10 % del valor: una subida pequeña no debe parecer un salto enorme
+  const falta = Math.max(0, Math.abs(max) * 0.1 - (max - min)) / 2
+  min -= falta
+  max += falta
   const margen = (max - min) * 0.12
   return { min: min - margen, max: max + margen }
 })
@@ -53,6 +61,9 @@ const y = (v) => M.a + (1 - (Number(v) - rango.value.min) / (rango.value.max - r
 const linea = computed(() => props.datos.map((d, i) => `${i ? 'L' : 'M'}${x(i)},${y(d.valor)}`).join(' '))
 const area = computed(() => `${linea.value} L${x(props.datos.length - 1)},${H - M.b} L${x(0)},${H - M.b} Z`)
 const guias = computed(() => [0.25, 0.5, 0.75].map((f) => ({ y: M.a + f * (H - M.a - M.b) })))
+
+// Con pocos registros se marca cada uno; con muchos, solo el último
+const marcados = computed(() => (props.datos.length <= 12 ? props.datos.map((_, i) => i) : [props.datos.length - 1]))
 
 function mover(ev) {
   const caja = ev.currentTarget.getBoundingClientRect()
@@ -68,7 +79,7 @@ function posTooltip(i) {
 </script>
 
 <style scoped>
-.grafico { position: relative; height: 130px; }
+.grafico { position: relative; height: 130px; margin-bottom: 20px; }
 .lienzo { width: 100%; height: 100%; display: block; overflow: visible; cursor: crosshair; }
 .guia { stroke: var(--borde); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .linea { fill: none; stroke: var(--acento); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
@@ -76,6 +87,8 @@ function posTooltip(i) {
 .cruz { stroke: var(--texto-3); stroke-width: 1; stroke-dasharray: 3 3; }
 .punto { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--acento); border: 2px solid var(--tarjeta); transform: translate(-50%, -50%); pointer-events: none; }
 .etiqueta-final { position: absolute; transform: translate(-100%, -170%); font-size: 0.74rem; font-weight: 800; color: var(--texto); pointer-events: none; white-space: nowrap; }
+.etiqueta-inicio { position: absolute; transform: translateY(-170%); font-size: 0.74rem; font-weight: 700; color: var(--texto-2); pointer-events: none; white-space: nowrap; }
+.eje-x { position: absolute; top: 100%; left: 0; right: 0; display: flex; justify-content: space-between; gap: 12px; font-size: 0.68rem; color: var(--texto-3); }
 .tooltip { position: absolute; top: -6px; background: var(--tarjeta-3); border: 1px solid var(--borde-2); border-radius: 6px; padding: 5px 9px; display: flex; flex-direction: column; font-size: 0.8rem; pointer-events: none; white-space: nowrap; box-shadow: var(--sombra); z-index: 2; }
 .sin-datos { margin: 0; padding-top: 40px; text-align: center; }
 </style>
