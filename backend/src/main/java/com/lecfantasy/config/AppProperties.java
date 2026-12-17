@@ -17,6 +17,7 @@ public record AppProperties(
         Leaguepedia leaguepedia,
         Automatizacion automatizacion,
         PandaScore pandascore,
+        Calendario calendario,
         Noticias noticias) {
 
     public record Jwt(String secret, long expiracionHoras, long expiracionRecordarmeDias) {
@@ -53,7 +54,7 @@ public record AppProperties(
      * Gestión automática de jornadas con datos de Leaguepedia.
      * habilitada: activa las tareas programadas (el botón "Ejecutar ahora" del admin funciona siempre).
      * cronInicio: cuándo se comprueba si hay que iniciar una jornada (cierra el mercado el día de inicio).
-     * cronImportacion: cuándo se importan y cierran las jornadas ya terminadas (por defecto, los lunes).
+     * cronImportacion: cuándo se importan y cierran las jornadas ya terminadas (por defecto, cada día).
      * finalizar: si es false solo importa y el admin revisa los puntos antes de cerrar a mano.
      */
     public record Automatizacion(boolean habilitada, String zona, String cronInicio, String cronImportacion,
@@ -66,6 +67,13 @@ public record AppProperties(
      * diasCalendario: cuántos días hacia delante se miran para crear jornadas y mostrar partidos.
      */
     public record PandaScore(String url, String token, Long ligaId, String ligaNombre, int diasCalendario) {
+    }
+
+    /**
+     * Calendario oficial publicado por la LEC, guardado en el proyecto.
+     * archivo: ruta dentro de resources; vacío = sin calendario oficial (solo PandaScore).
+     */
+    public record Calendario(String archivo) {
     }
 
     /**

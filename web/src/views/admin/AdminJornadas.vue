@@ -19,8 +19,8 @@
             Zona horaria: {{ auto.zona }}.
           </span>
           <span class="tenue">
-            <template v-if="auto.calendario">Calendario PandaScore <b class="texto-verde">conectado</b>: cada día crea las jornadas de las próximas semanas con partidos de la LEC.</template>
-            <template v-else>Calendario PandaScore <b>sin configurar</b>: añade la variable de entorno <code>PANDASCORE_TOKEN</code> para que las jornadas se creen solas.</template>
+            <template v-if="auto.calendario">Calendario PandaScore <b class="texto-verde">conectado</b>: completa el calendario oficial con marcadores, cambios de hora y las semanas que aún no están en él.</template>
+            <template v-else>Calendario PandaScore <b>sin configurar</b>: las jornadas salen solo del calendario oficial. Añade la variable de entorno <code>PANDASCORE_TOKEN</code> para tener marcadores, cambios de hora y playoffs.</template>
           </span>
         </div>
         <button class="btn btn-borde" :disabled="ocupado" @click="ejecutarAuto">Ejecutar ahora</button>

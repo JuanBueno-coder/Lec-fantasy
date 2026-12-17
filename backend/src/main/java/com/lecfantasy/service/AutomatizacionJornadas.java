@@ -8,6 +8,8 @@ import com.lecfantasy.security.AuthUser;
 import com.lecfantasy.service.calendario.CalendarioService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -21,11 +23,11 @@ import java.util.List;
 /**
  * Lleva las jornadas solas, sin que el administrador tenga que pulsar nada:
  * <ol>
- *   <li><b>Calendario</b> (cada día, si hay token de PandaScore): crea las jornadas de las próximas
- *       semanas con partidos de la LEC.</li>
+ *   <li><b>Calendario</b> (al arrancar y cada día): crea las jornadas del calendario oficial y, si hay
+ *       token de PandaScore, las de las próximas semanas que no estén en él.</li>
  *   <li><b>Inicio</b> (cada hora): el día de inicio de una jornada programada la pone EN_CURSO,
  *       lo que cierra el mercado y las alineaciones.</li>
- *   <li><b>Importación y cierre</b> (por defecto, los lunes a las 9:00): para cada jornada en curso
+ *   <li><b>Importación y cierre</b> (por defecto, cada día a las 9:00): para cada jornada en curso
  *       que ya ha terminado, importa las partidas de Leaguepedia y la finaliza (puntos, mejoras y
  *       precios). Si Leaguepedia todavía no tiene las partidas, la deja en curso y lo vuelve a
  *       intentar en la siguiente ejecución.</li>
@@ -84,9 +86,21 @@ public class AutomatizacionJornadas {
         }
     }
 
+    /** Tras desplegar un calendario nuevo, sus jornadas aparecen sin esperar a la tarea diaria. */
+    @EventListener(ApplicationReadyEvent.class)
+    public void alArrancar() {
+        if (config.habilitada()) {
+            List<String> acciones = new ArrayList<>();
+            crearDelCalendarioOficial(acciones);
+            if (!acciones.isEmpty()) {
+                guardar(null, acciones);
+            }
+        }
+    }
+
     @Scheduled(cron = "${app.automatizacion.cron-calendario}", zone = "${app.automatizacion.zona}")
     public void tareaCalendario() {
-        if (config.habilitada() && calendario.disponible()) {
+        if (config.habilitada()) {
             List<String> acciones = new ArrayList<>();
             crearDesdeCalendario(acciones);
             if (!acciones.isEmpty()) {
@@ -98,20 +112,16 @@ public class AutomatizacionJornadas {
     @Scheduled(cron = "${app.automatizacion.cron-importacion}", zone = "${app.automatizacion.zona}")
     public void tareaImportacion() {
         if (config.habilitada()) {
-            ejecutar(null);
+            List<String> acciones = hacerTodo();
+            if (!acciones.isEmpty()) {
+                guardar(null, acciones); // corre cada día: si no hay nada que hacer no ensucia el registro
+            }
         }
     }
 
-    /**
-     * Hace las dos cosas ahora mismo. Con admin = botón "Ejecutar ahora" del panel;
-     * con null = la tarea programada.
-     */
+    /** Botón "Ejecutar ahora" del panel: hace todos los pasos ahora mismo. */
     public Ejecucion ejecutar(AuthUser admin) {
-        List<String> acciones = new ArrayList<>();
-        crearDesdeCalendario(acciones);
-        importarYCerrarTerminadas(acciones);
-        completarFotos(acciones); // los jugadores nuevos que haya traído la importación
-        iniciarPendientes(acciones); // tras cerrar una jornada puede tocar empezar la siguiente
+        List<String> acciones = hacerTodo();
         if (acciones.isEmpty()) {
             acciones.add("Nada que hacer: no hay jornadas nuevas en el calendario, ni terminadas, ni que empiecen hoy.");
         }
@@ -120,7 +130,26 @@ public class AutomatizacionJornadas {
 
     // ------------------------- Pasos -------------------------
 
+    private List<String> hacerTodo() {
+        List<String> acciones = new ArrayList<>();
+        crearDesdeCalendario(acciones);
+        importarYCerrarTerminadas(acciones);
+        completarFotos(acciones); // los jugadores nuevos que haya traído la importación
+        iniciarPendientes(acciones); // tras cerrar una jornada puede tocar empezar la siguiente
+        return acciones;
+    }
+
+    private void crearDelCalendarioOficial(List<String> acciones) {
+        try {
+            acciones.addAll(calendario.crearJornadasOficiales());
+        } catch (RuntimeException e) {
+            log.warn("No se pudieron crear las jornadas del calendario oficial", e);
+            acciones.add("Calendario oficial: error (" + e.getMessage() + ").");
+        }
+    }
+
     private void crearDesdeCalendario(List<String> acciones) {
+        crearDelCalendarioOficial(acciones);
         if (!calendario.disponible()) {
             return;
         }

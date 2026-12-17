@@ -30,6 +30,9 @@ app:
     token: ""
     liga-nombre: LEC
     dias-calendario: 21
+  # Sin calendario oficial: CalendarioOficialTest lo prueba con una fecha fija
+  calendario:
+    archivo: ""
   # En los tests nunca se sale a X ni a YouTube
   noticias:
     automaticas: false

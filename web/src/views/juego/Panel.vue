@@ -47,7 +47,7 @@
           </div>
 
           <div v-if="cargando" class="cargando">Cargando…</div>
-          <!-- Calendario real de la LEC (PandaScore), si el servidor tiene la key -->
+          <!-- Calendario oficial de la LEC, con marcadores de PandaScore -->
           <template v-else-if="calendario.length">
             <div v-for="p in calendario" :key="'c' + p.id" class="partido" :class="{ vivo: p.estado === 'running' }">
               <span class="tenue hora">
@@ -233,7 +233,7 @@ const contarPor = (clave) => {
   return mapa
 }
 const misPorEquipo = computed(() => contarPor((j) => j.equipo?.id))
-// En el calendario los equipos vienen de PandaScore: se cruzan por siglas
+// Los equipos del calendario no llevan nuestro id: se cruzan por siglas
 const misPorSiglas = computed(() => contarPor((j) => siglasEquipo(j.equipo)))
 const comoEquipo = (e) => ({ nombre: e.nombre, siglas: e.siglas, logoUrl: e.logoUrl })
 const misEnCalendario = (p) => (misPorSiglas.value[siglasEquipo(comoEquipo(p.equipoA))] || 0) +

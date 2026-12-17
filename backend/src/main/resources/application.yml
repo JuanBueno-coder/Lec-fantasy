@@ -74,7 +74,8 @@ app:
     habilitada: ${AUTOMATIZACION_HABILITADA:true}
     zona: Europe/Madrid
     cron-inicio: ${AUTOMATIZACION_CRON_INICIO:0 5 * * * *}             # cada hora, a y 5
-    cron-importacion: ${AUTOMATIZACION_CRON_IMPORTACION:0 0 9 * * MON} # los lunes a las 9:00
+    # Cada día a las 9:00: solo actúa sobre jornadas ya terminadas (en 2027 las semanas acaban en lunes)
+    cron-importacion: ${AUTOMATIZACION_CRON_IMPORTACION:0 0 9 * * *}
     cron-calendario: ${AUTOMATIZACION_CRON_CALENDARIO:0 30 8 * * *}    # cada día a las 8:30 (PandaScore)
     finalizar: ${AUTOMATIZACION_FINALIZAR:true}
   # Calendario de la LEC (crear jornadas y próximos partidos). La key va SOLO en la variable de entorno.
@@ -84,6 +85,9 @@ app:
     liga-id: ${PANDASCORE_LIGA_ID:}
     liga-nombre: LEC
     dias-calendario: 21
+  # Calendario oficial de la LEC (src/main/resources). PandaScore lo completa con marcadores y cambios de hora.
+  calendario:
+    archivo: calendario/lec-2027-winter.json
   # Noticias de los canales oficiales de la LEC (ver service/noticias). Ninguna key va en el código.
   noticias:
     automaticas: ${NOTICIAS_AUTOMATICAS:true}
