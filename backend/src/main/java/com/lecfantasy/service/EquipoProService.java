@@ -8,8 +8,10 @@ import com.lecfantasy.dto.CatalogoDtos.EquipoProDto;
 import com.lecfantasy.dto.CatalogoDtos.JugadorDto;
 import com.lecfantasy.dto.EquipoProDtos.EquipoProDetalleDto;
 import com.lecfantasy.dto.EquipoProDtos.PartidaEquipoDto;
+import com.lecfantasy.dto.TemporadaDtos.HistoricoDto;
 import com.lecfantasy.repository.EquipoProRepository;
 import com.lecfantasy.repository.EstadisticaRepository;
+import com.lecfantasy.repository.HistoricoEquipoRepository;
 import com.lecfantasy.service.calendario.CalendarioService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,8 +26,11 @@ public class EquipoProService {
     private final EquipoProRepository equiposPro;
     private final EstadisticaRepository estadisticas;
     private final JugadorService jugadores;
+    private final HistoricoEquipoRepository historico;
 
-    public EquipoProService(EquipoProRepository equiposPro, EstadisticaRepository estadisticas, JugadorService jugadores) {
+    public EquipoProService(EquipoProRepository equiposPro, EstadisticaRepository estadisticas, JugadorService jugadores,
+                            HistoricoEquipoRepository historico) {
+        this.historico = historico;
         this.equiposPro = equiposPro;
         this.estadisticas = estadisticas;
         this.jugadores = jugadores;
@@ -44,7 +49,8 @@ public class EquipoProService {
         estadisticas.findByEquipoPro(equipo.getId())
                 .forEach(e -> porPartida.computeIfAbsent(e.getPartida().getId(), k -> new ArrayList<>()).add(e));
         List<PartidaEquipoDto> partidas = porPartida.values().stream().map(stats -> partida(equipo, stats)).toList();
-        return new EquipoProDetalleDto(EquipoProDto.ofNullable(equipo), plantilla, partidas);
+        return new EquipoProDetalleDto(EquipoProDto.ofNullable(equipo), plantilla, partidas,
+                historico.findByEquipoIdOrderByTemporadaDescOrdenAsc(equipo.getId()).stream().map(HistoricoDto::of).toList());
     }
 
     private static PartidaEquipoDto partida(EquipoPro equipo, List<EstadisticaJugadorPartida> stats) {

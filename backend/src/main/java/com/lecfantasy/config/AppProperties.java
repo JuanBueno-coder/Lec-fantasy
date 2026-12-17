@@ -18,6 +18,7 @@ public record AppProperties(
         Automatizacion automatizacion,
         PandaScore pandascore,
         Calendario calendario,
+        Temporada temporada,
         Noticias noticias) {
 
     public record Jwt(String secret, long expiracionHoras, long expiracionRecordarmeDias) {
@@ -74,6 +75,17 @@ public record AppProperties(
      * archivo: ruta dentro de resources; vacío = sin calendario oficial (solo PandaScore).
      */
     public record Calendario(String archivo) {
+    }
+
+    /**
+     * Cambio de temporada. anterior: la que se guarda como historial, con sus splits. inicio: primer día
+     * (AAAA-MM-DD) de la nueva; las jornadas anteriores a esa fecha se borran al reiniciar.
+     */
+    public record Temporada(String anterior, String nueva, String inicio, List<Split> splits) {
+    }
+
+    /** Fechas AAAA-MM-DD, ambas incluidas (temporada regular y playoffs). */
+    public record Split(String nombre, String desde, String hasta) {
     }
 
     /**

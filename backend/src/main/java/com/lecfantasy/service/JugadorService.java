@@ -3,6 +3,7 @@ package com.lecfantasy.service;
 import com.lecfantasy.common.ApiException;
 import com.lecfantasy.domain.*;
 import com.lecfantasy.dto.CatalogoDtos.*;
+import com.lecfantasy.dto.TemporadaDtos.HistoricoDto;
 import com.lecfantasy.repository.*;
 import com.lecfantasy.security.AuthUser;
 import org.springframework.stereotype.Service;
@@ -27,11 +28,14 @@ public class JugadorService {
     private final HistorialValorRepository historialValor;
     private final ActividadService actividad;
     private final FotoJugadorRepository fotos;
+    private final HistoricoJugadorRepository historico;
 
     public JugadorService(JugadorRealRepository jugadores, EquipoProRepository equiposPro,
                           EstadisticaRepository estadisticas, PlantillaJugadorRepository plantillas,
                           TransaccionRepository transacciones, HistorialValorRepository historialValor,
-                          ActividadService actividad, FotoJugadorRepository fotos) {
+                          ActividadService actividad, FotoJugadorRepository fotos,
+                          HistoricoJugadorRepository historico) {
+        this.historico = historico;
         this.fotos = fotos;
         this.historialValor = historialValor;
         this.jugadores = jugadores;
@@ -78,7 +82,8 @@ public class JugadorService {
         List<EstadisticaDto> historial = estadisticas.findByJugador(id).stream().map(EstadisticaDto::of).toList();
         BigDecimal puntos = historial.stream().map(EstadisticaDto::puntos).reduce(BigDecimal.ZERO, BigDecimal::add);
         List<ValorHistoricoDto> valores = historialValor.findByJugador(id).stream().map(ValorHistoricoDto::of).toList();
-        return new JugadorDetalleDto(JugadorDto.of(j, puntos, historial.size()), historial, valores);
+        return new JugadorDetalleDto(JugadorDto.of(j, puntos, historial.size()), historial, valores,
+                historico.findByJugadorIdOrderByTemporadaDescOrdenAsc(id).stream().map(HistoricoDto::of).toList());
     }
 
     @Transactional(readOnly = true)

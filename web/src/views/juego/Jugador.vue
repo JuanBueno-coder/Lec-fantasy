@@ -81,6 +81,8 @@
           </table>
         </div>
       </section>
+
+      <TablaHistorico :datos="datos.temporadas" con-equipo />
     </template>
   </div>
 </template>
@@ -94,6 +96,7 @@ import Extras from '../../components/Extras.vue'
 import GraficoBarras from '../../components/GraficoBarras.vue'
 import GraficoLinea from '../../components/GraficoLinea.vue'
 import PanelFichaje from '../../components/PanelFichaje.vue'
+import TablaHistorico from '../../components/TablaHistorico.vue'
 import { api } from '../../api/cliente'
 import { useJuego } from '../../stores/juego'
 import {

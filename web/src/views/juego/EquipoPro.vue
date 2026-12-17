@@ -79,6 +79,8 @@
           </table>
         </div>
       </section>
+
+      <TablaHistorico :datos="datos.temporadas" />
     </template>
   </div>
 </template>
@@ -91,6 +93,7 @@ import AvatarJugador from '../../components/AvatarJugador.vue'
 import GraficoBarras from '../../components/GraficoBarras.vue'
 import Icono from '../../components/Icono.vue'
 import InsigniaEquipo from '../../components/InsigniaEquipo.vue'
+import TablaHistorico from '../../components/TablaHistorico.vue'
 import { api } from '../../api/cliente'
 import { useJuego } from '../../stores/juego'
 import { colorEquipo, siglasEquipo } from '../../utils/equipos'

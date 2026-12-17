@@ -11,6 +11,7 @@ import com.lecfantasy.dto.NoticiaDtos.NoticiaRequest;
 import com.lecfantasy.dto.PlantillasDtos.*;
 import com.lecfantasy.dto.ReporteDtos.ReporteDto;
 import com.lecfantasy.dto.ReporteDtos.ResolverReporteRequest;
+import com.lecfantasy.dto.TemporadaDtos.*;
 import com.lecfantasy.security.AuthUser;
 import com.lecfantasy.service.*;
 import jakarta.validation.Valid;
@@ -38,11 +39,16 @@ public class AdminController {
     private final AutomatizacionJornadas automatizacion;
     private final FotoJugadorService fotos;
     private final PlantillasService plantillas;
+    private final TemporadaService temporada;
+    private final HistoricoService historico;
 
     public AdminController(AdminUsuarioService usuarios, JugadorService jugadores, JornadaService jornadas,
                            MejoraService mejoras, NoticiaService noticias, ReporteService reportes,
                            AutomatizacionJornadas automatizacion, FotoJugadorService fotos,
-                           NoticiasExternasService noticiasExternas, PlantillasService plantillas) {
+                           NoticiasExternasService noticiasExternas, PlantillasService plantillas,
+                           TemporadaService temporada, HistoricoService historico) {
+        this.temporada = temporada;
+        this.historico = historico;
         this.plantillas = plantillas;
         this.noticiasExternas = noticiasExternas;
         this.fotos = fotos;
@@ -178,6 +184,27 @@ public class AdminController {
     public EquipoProDto editarEquipoPro(@AuthenticationPrincipal AuthUser admin, @PathVariable Long id,
                                         @Valid @RequestBody EquipoProRequest req) {
         return jugadores.editarEquipoPro(admin, id, req);
+    }
+
+    // ---------- Cambio de temporada ----------
+
+    /** Qué se borraría y qué precio tendría cada jugador. No cambia nada. */
+    @GetMapping("/temporada")
+    public EstadoTemporadaDto temporada() {
+        return temporada.estado();
+    }
+
+    /** Trae de Leaguepedia la temporada anterior, en segundo plano (el progreso se ve en el GET). */
+    @PostMapping("/temporada/historial")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public EstadoImportacionDto traerHistorial(@AuthenticationPrincipal AuthUser admin) {
+        return historico.lanzar(admin);
+    }
+
+    /** Irreversible: borra la temporada anterior y pone a cero todos los equipos fantasy. */
+    @PostMapping("/temporada/reiniciar")
+    public ReinicioDto reiniciarTemporada(@AuthenticationPrincipal AuthUser admin, @Valid @RequestBody ReiniciarRequest req) {
+        return temporada.reiniciar(admin, req.confirmacion());
     }
 
     // ---------- Jornadas y puntuación ----------

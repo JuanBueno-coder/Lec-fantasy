@@ -90,6 +90,15 @@ app:
     archivo: calendario/lec-2027-winter.json
   # Plantillas del split (src/main/resources), para el botón «Actualizar plantillas» de administración.
   plantillas: plantillas/lec-2027-winter.json
+  # Cambio de temporada (administración → Nueva temporada). Las fechas llevan unos días de margen.
+  temporada:
+    anterior: "2026"
+    nueva: "2027"
+    inicio: "2027-01-01"
+    splits:
+      - { nombre: "Versus", desde: "2026-01-10", hasta: "2026-03-10" }
+      - { nombre: "Spring", desde: "2026-03-20", hasta: "2026-06-15" }
+      - { nombre: "Summer", desde: "2026-07-15", hasta: "2026-09-30" }
   # Noticias de los canales oficiales de la LEC (ver service/noticias). Ninguna key va en el código.
   noticias:
     automaticas: ${NOTICIAS_AUTOMATICAS:true}
