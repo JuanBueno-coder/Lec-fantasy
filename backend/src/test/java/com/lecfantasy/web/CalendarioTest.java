@@ -88,6 +88,9 @@ class CalendarioTest {
         assertThat(equipo.get("logoUrl").asText()).isEqualTo("https://cdn/g2.png");
         assertThat(equipo.get("siglas").asText()).isEqualTo("G2");
 
+        // Su ficha se abre por las siglas, que es lo que lleva el calendario
+        assertThat(enviar(get("/api/equipos-pro/g2"), null, null, 200).get("equipo").get("id")).isEqualTo(equipo.get("id"));
+
         // Próximos partidos, públicos y sin rastro de la key
         MvcResult r = mvc.perform(get("/api/calendario")).andReturn();
         String cuerpo = r.getResponse().getContentAsString(StandardCharsets.UTF_8);

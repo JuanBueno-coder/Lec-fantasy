@@ -274,7 +274,7 @@ public class CalendarioService {
     }
 
     /** "GIANTX", "GiantX" y "Giant X" cuentan como el mismo equipo. */
-    static String normalizar(String nombre) {
+    public static String normalizar(String nombre) {
         return nombre == null ? "" : nombre.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
 

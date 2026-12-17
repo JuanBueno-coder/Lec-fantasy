@@ -3,11 +3,13 @@ package com.lecfantasy.web;
 import com.lecfantasy.common.PageResponse;
 import com.lecfantasy.domain.Posicion;
 import com.lecfantasy.dto.CatalogoDtos.*;
+import com.lecfantasy.dto.EquipoProDtos.EquipoProDetalleDto;
 import com.lecfantasy.dto.JornadaDtos.*;
 import com.lecfantasy.dto.NoticiaDtos.NoticiaDto;
 import com.lecfantasy.dto.SemanaDtos.SemanaDto;
 import com.lecfantasy.security.AuthUser;
 import com.lecfantasy.domain.FotoJugador;
+import com.lecfantasy.service.EquipoProService;
 import com.lecfantasy.service.FotoJugadorService;
 import com.lecfantasy.service.JornadaService;
 import com.lecfantasy.service.JugadorService;
@@ -37,10 +39,12 @@ public class CatalogoController {
     private final CalendarioService calendario;
     private final FotoJugadorService fotos;
     private final SemanaService semana;
+    private final EquipoProService equiposPro;
 
     public CatalogoController(JugadorService jugadores, JornadaService jornadas, MejoraService mejoras,
                               NoticiaService noticias, CalendarioService calendario, FotoJugadorService fotos,
-                              SemanaService semana) {
+                              SemanaService semana, EquipoProService equiposPro) {
+        this.equiposPro = equiposPro;
         this.semana = semana;
         this.fotos = fotos;
         this.calendario = calendario;
@@ -68,6 +72,12 @@ public class CatalogoController {
     @GetMapping("/equipos-pro")
     public List<EquipoProDto> equiposPro() {
         return jugadores.equiposPro();
+    }
+
+    /** Ficha de un equipo de la LEC. ref: id, siglas ("G2") o nombre. */
+    @GetMapping("/equipos-pro/{ref}")
+    public EquipoProDetalleDto equipoPro(@PathVariable String ref) {
+        return equiposPro.detalle(ref);
     }
 
     @GetMapping("/jugadores")

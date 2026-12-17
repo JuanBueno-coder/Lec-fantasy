@@ -55,14 +55,14 @@
                 <template v-else>{{ fechaHora(p.fecha) }}</template>
               </span>
               <span class="lado" :class="{ gana: p.ganadorId && p.ganadorId === p.equipoA.id }">
-                <InsigniaEquipo :equipo="comoEquipo(p.equipoA)" nombre="siglas" />
+                <InsigniaEquipo :equipo="comoEquipo(p.equipoA)" nombre="siglas" enlace />
               </span>
               <span class="vs">
                 <template v-if="p.marcadorA !== null && p.estado !== 'not_started'">{{ p.marcadorA }} – {{ p.marcadorB }}</template>
                 <template v-else>{{ p.mejorDe > 1 ? `Bo${p.mejorDe}` : 'vs' }}</template>
               </span>
               <span class="lado der" :class="{ gana: p.ganadorId && p.ganadorId === p.equipoB.id }">
-                <InsigniaEquipo :equipo="comoEquipo(p.equipoB)" nombre="siglas" />
+                <InsigniaEquipo :equipo="comoEquipo(p.equipoB)" nombre="siglas" enlace />
               </span>
               <span class="mios">
                 <template v-if="misEnCalendario(p)">
@@ -74,21 +74,23 @@
           <div v-else-if="!partidas.length" class="vacio">
             {{ jornadaPartidos ? 'Las partidas aparecerán cuando se importen los resultados.' : 'Todavía no hay jornadas en el calendario.' }}
           </div>
-          <RouterLink v-for="p in calendario.length ? [] : ultimosResultados" :key="p.id" :to="`/partidas/${p.id}`" class="partido">
+          <!-- La fila abre la partida (enlace que la cubre) y cada equipo, su ficha -->
+          <div v-for="p in calendario.length ? [] : ultimosResultados" :key="p.id" class="partido con-enlace">
+            <RouterLink :to="`/partidas/${p.id}`" class="cubre" :aria-label="`Partida ${p.equipoAzul?.nombre} contra ${p.equipoRojo?.nombre}`" />
             <span class="tenue hora">{{ fechaHora(p.fechaHora) }}</span>
             <span class="lado" :class="{ gana: p.ganador?.id === p.equipoAzul?.id }">
-              <InsigniaEquipo :equipo="p.equipoAzul" nombre="siglas" />
+              <InsigniaEquipo :equipo="p.equipoAzul" nombre="siglas" enlace />
             </span>
             <span class="vs">vs</span>
             <span class="lado der" :class="{ gana: p.ganador?.id === p.equipoRojo?.id }">
-              <InsigniaEquipo :equipo="p.equipoRojo" nombre="siglas" />
+              <InsigniaEquipo :equipo="p.equipoRojo" nombre="siglas" enlace />
             </span>
             <span class="mios">
               <template v-if="misJugadoresEn(p)">
                 <Icono nombre="estrella" :tam="13" /> {{ textoTuyos(misJugadoresEn(p)) }}
               </template>
             </span>
-          </RouterLink>
+          </div>
           <p v-if="misJugadores.size" class="tenue nota">«Tuyos» cuenta tus jugadores de todas tus ligas.</p>
         </section>
 
@@ -302,6 +304,9 @@ watch(() => mejor.value?.jugador.id, () => { falloFoto.value = false })
   display: grid; grid-template-columns: 120px 1fr 32px 1fr 110px; align-items: center; gap: 10px;
   padding: 11px 4px; border-top: 1px solid var(--borde); color: var(--texto); font-weight: 700;
 }
+.partido.con-enlace { position: relative; }
+.cubre { position: absolute; inset: 0; }
+.con-enlace :deep(a.insignia-equipo) { position: relative; z-index: 1; }
 .partido:hover { text-decoration: none; background: var(--tarjeta-2); }
 .lado { color: var(--texto-2); }
 .lado.der { justify-self: end; }

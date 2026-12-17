@@ -40,6 +40,7 @@ const routes = [
       { path: 'equipos/:id', name: 'equipo', component: () => import('./views/juego/Equipo.vue') },
       { path: 'equipos/:id/mercado', name: 'mercado', component: () => import('./views/juego/Mercado.vue') },
       { path: 'jugadores/:id', name: 'jugador', component: () => import('./views/juego/Jugador.vue') },
+      { path: 'equipos-lec/:ref', name: 'equipo-pro', component: () => import('./views/juego/EquipoPro.vue') },
       { path: 'jornadas', name: 'jornadas', component: () => import('./views/juego/Jornadas.vue') },
       { path: 'partidas/:id', name: 'partida', component: () => import('./views/juego/Partida.vue') },
       { path: 'perfil', name: 'perfil', component: () => import('./views/juego/Perfil.vue') }
