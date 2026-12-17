@@ -2,6 +2,7 @@ package com.lecfantasy.dto;
 
 import com.lecfantasy.domain.HistoricoEquipo;
 import com.lecfantasy.domain.HistoricoJugador;
+import com.lecfantasy.domain.HistoricoPartida;
 import com.lecfantasy.domain.Posicion;
 import jakarta.validation.constraints.NotBlank;
 
@@ -27,6 +28,18 @@ public final class TemporadaDtos {
         public static HistoricoDto of(HistoricoEquipo h) {
             return new HistoricoDto(h.getTemporada(), h.getSplit(), null, h.getPartidas(), h.getVictorias(),
                     h.getKills(), h.getDeaths(), h.getAssists(), null, null, h.getPuntos());
+        }
+    }
+
+    /** Partida de una temporada anterior, para la gráfica de la ficha. */
+    public record PartidaAnteriorDto(String temporada, String split, LocalDateTime fecha, String rival, String campeon,
+                                     int kills, int deaths, int assists, int cs, int visionScore, boolean victoria,
+                                     BigDecimal puntos) {
+
+        public static PartidaAnteriorDto of(HistoricoPartida h) {
+            return new PartidaAnteriorDto(h.getTemporada(), h.getSplit(), h.getFecha(), h.getRival(), h.getCampeon(),
+                    h.getKills(), h.getDeaths(), h.getAssists(), h.getCs(), h.getVisionScore(), h.isVictoria(),
+                    h.getPuntos());
         }
     }
 

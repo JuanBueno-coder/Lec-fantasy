@@ -100,6 +100,16 @@ class TemporadaTest {
         assertThat(ficha.get("temporadas")).hasSize(3);
         assertThat(ficha.get("temporadas").get(0).get("split").asText()).isEqualTo("Versus");
         assertThat(ficha.get("temporadas").get(0).get("equipo").asText()).isEqualTo("Equipo Alfa");
+        int partidas2026 = 0;
+        for (JsonNode t : ficha.get("temporadas")) {
+            partidas2026 += t.get("partidas").asInt();
+        }
+        JsonNode anteriores = ficha.get("partidasAnteriores");
+        assertThat(anteriores).hasSize(partidas2026); // ni se pierden ni se duplican al repetir
+        assertThat(anteriores.get(0).get("rival").asText()).isNotBlank().isNotEqualTo("Equipo Alfa");
+        assertThat(anteriores.get(0).get("campeon").asText()).isNotBlank();
+        assertThat(anteriores.get(0).get("fecha").asText())
+                .isGreaterThanOrEqualTo(anteriores.get(partidas2026 - 1).get("fecha").asText());
         assertThat(ficha.get("jugador").get("partidasJugadas").asInt()).isEqualTo(2);
         assertThat(enviar(get("/api/equipos-pro/equipo alfa"), null, null, 200).get("temporadas")).hasSize(3);
 
@@ -125,6 +135,7 @@ class TemporadaTest {
         assertThat(ficha.get("jugador").get("partidasJugadas").asInt()).isZero();
         assertThat(ficha.get("historialValor")).isEmpty();
         assertThat(ficha.get("temporadas")).hasSize(3);
+        assertThat(ficha.get("partidasAnteriores")).isNotEmpty();
 
         // Con la temporada nueva empezada ya no se puede repetir
         enviar(post("/api/admin/jornadas/" + nueva + "/iniciar"), admin, null, 200);

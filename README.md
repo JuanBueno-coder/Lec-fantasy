@@ -290,7 +290,7 @@ puede aplicar con una jornada en curso. Para el siguiente split, añade su archi
 
 1. **Plantillas**: aplicar antes «Actualizar plantillas» (los jugadores sin ficha se quedan sin historial).
 2. **Historial**: trae de Leaguepedia la temporada anterior y la guarda resumida por split en `historico_jugador` e
-   `historico_equipo` (V7). Se ve en las fichas como «Temporada 2026» y no suma puntos: son tablas aparte.
+   `historico_equipo` (V7), y cada partida en `historico_partida` (V8) para la gráfica del jugador. Se ve en las fichas como «Temporada 2026» y no suma puntos: son tablas aparte.
 3. **Reiniciar** (irreversible, hay que escribir `REINICIAR`): borra las jornadas anteriores al inicio de la temporada y deja
    los equipos fantasy a 0 puntos, sin jugadores, mejoras ni movimientos y con el presupuesto inicial de su liga. El precio
    de cada jugador es 8 M × su media / la media de todos (entre 5 M y 12 M; con pocas partidas se acerca a 8 M).
