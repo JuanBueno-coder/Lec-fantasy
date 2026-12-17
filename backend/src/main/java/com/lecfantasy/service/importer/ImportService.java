@@ -101,26 +101,32 @@ public class ImportService {
                 ctx.avisos.add(jugador.getNickname() + " aparece dos veces en la partida " + idExterno);
                 continue;
             }
-            EstadisticaJugadorPartida e = new EstadisticaJugadorPartida();
+            EstadisticaJugadorPartida e = estadistica(l);
             e.setPartida(p);
             e.setJugador(jugador);
             e.setEquipoPro(equipo);
-            e.setCampeon(l.campeon());
-            e.setKills(l.kills());
-            e.setDeaths(l.deaths());
-            e.setAssists(l.assists());
-            e.setCs(l.cs());
-            e.setVisionScore(l.visionScore());
-            e.setDoubleKills(l.doubleKills());
-            e.setTripleKills(l.tripleKills());
-            e.setQuadraKills(l.quadraKills());
-            e.setPentaKills(l.pentaKills());
-            e.setFirstBlood(l.firstBlood());
-            e.setVictoria(l.victoria());
             stats.add(e);
         }
         asignarMvpYPuntos(stats);
         estadisticas.saveAll(stats);
+    }
+
+    /** Estadísticas de una línea, sin partida ni jugador. */
+    public static EstadisticaJugadorPartida estadistica(StatLine l) {
+        EstadisticaJugadorPartida e = new EstadisticaJugadorPartida();
+        e.setCampeon(l.campeon());
+        e.setKills(l.kills());
+        e.setDeaths(l.deaths());
+        e.setAssists(l.assists());
+        e.setCs(l.cs());
+        e.setVisionScore(l.visionScore());
+        e.setDoubleKills(l.doubleKills());
+        e.setTripleKills(l.tripleKills());
+        e.setQuadraKills(l.quadraKills());
+        e.setPentaKills(l.pentaKills());
+        e.setFirstBlood(l.firstBlood());
+        e.setVictoria(l.victoria());
+        return e;
     }
 
     /** MVP = el jugador con más puntos base de la partida. */

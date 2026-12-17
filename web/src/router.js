@@ -56,6 +56,7 @@ const routes = [
       { path: 'bloqueos', name: 'admin-bloqueos', component: () => import('./views/admin/AdminBloqueos.vue') },
       { path: 'jugadores', name: 'admin-jugadores', component: () => import('./views/admin/AdminJugadores.vue') },
       { path: 'jornadas', name: 'admin-jornadas', component: () => import('./views/admin/AdminJornadas.vue') },
+      { path: 'temporada', name: 'admin-temporada', component: () => import('./views/admin/AdminTemporada.vue') },
       { path: 'noticias', name: 'admin-noticias', component: () => import('./views/admin/AdminNoticias.vue') },
       { path: 'reportes', name: 'admin-reportes', component: () => import('./views/admin/AdminReportes.vue') },
       { path: 'actividad', name: 'admin-actividad', component: () => import('./views/admin/AdminActividad.vue') },

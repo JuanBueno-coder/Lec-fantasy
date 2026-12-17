@@ -8,6 +8,7 @@
         <RouterLink to="/admin/bloqueos" active-class="activo">Bloqueo de jugadores</RouterLink>
         <RouterLink to="/admin/jugadores" active-class="activo">Jugadores y precios</RouterLink>
         <RouterLink to="/admin/jornadas" active-class="activo">Jornadas y puntuación</RouterLink>
+        <RouterLink to="/admin/temporada" active-class="activo">Nueva temporada</RouterLink>
         <RouterLink to="/admin/noticias" active-class="activo">Publicar noticias</RouterLink>
         <RouterLink to="/admin/reportes" active-class="activo">Reportes y moderación</RouterLink>
         <RouterLink to="/admin/actividad" active-class="activo">Registro de actividad</RouterLink>

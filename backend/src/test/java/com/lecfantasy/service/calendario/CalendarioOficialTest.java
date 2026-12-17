@@ -40,7 +40,7 @@ class CalendarioOficialTest {
         AppProperties props = new AppProperties(null, null, null, null, null, null, null, null,
                 new AppProperties.Automatizacion(true, "Europe/Madrid", "-", "-", "-", true),
                 new AppProperties.PandaScore("http://localhost:9", "", null, "LEC", 21),
-                new AppProperties.Calendario("calendario/lec-2027-winter.json"), null);
+                new AppProperties.Calendario("calendario/lec-2027-winter.json"), null, null);
         when(jornadas.listar()).thenAnswer(i -> List.copyOf(creadas));
         when(jornadas.crear(any(), any())).thenAnswer(i -> {
             JornadaRequest r = i.getArgument(1);
