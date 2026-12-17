@@ -14,12 +14,12 @@
             <span class="ocultar-medio">Cierre de alineación</span>
             <b><CuentaAtras :hasta="juego.proxima.fechaInicio" corto /></b>
           </RouterLink>
-          <span v-else-if="juego.enCurso" class="pastilla aviso ocultar-estrecho">
-            <span class="punto-vivo" /> {{ juego.enCurso.nombre }} en juego
+          <span v-else-if="juego.enCurso" class="pastilla aviso ocultar-estrecho" :title="`${juego.enCurso.nombre} en juego`">
+            <span class="punto-vivo" /> <span class="ocultar-medio nombre-jornada">{{ juego.enCurso.nombre }}</span> en juego
           </span>
           <template v-if="juego.equipoActivo">
-            <span class="pastilla ocultar-movil">Puntos <b>{{ puntos(juego.equipoActivo.puntosTotales) }}</b></span>
-            <span class="pastilla">Saldo <b>{{ millones(juego.equipoActivo.dineroDisponible) }}</b></span>
+            <span class="pastilla puntos ocultar-movil">Puntos <b>{{ puntos(juego.equipoActivo.puntosTotales) }}</b></span>
+            <span class="pastilla" title="Saldo"><span class="rotulo">Saldo</span> <b>{{ millones(juego.equipoActivo.dineroDisponible) }}</b></span>
           </template>
 
           <div class="menu-usuario">
@@ -139,6 +139,8 @@ main { flex: 1; width: 100%; }
 .pastilla.aviso b { color: var(--acento-tinta); }
 a.pastilla:hover { text-decoration: none; filter: brightness(1.1); }
 .punto-vivo { width: 7px; height: 7px; border-radius: 50%; background: var(--acento); animation: latido 1.4s infinite; }
+/* «Semana 1 · LEC Winter 2027» no cabe entero junto al menú */
+.nombre-jornada { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
 @keyframes latido { 50% { opacity: 0.3; } }
 .menu-usuario { position: relative; }
 .boton-avatar { width: 36px; height: 36px; border: 0; cursor: pointer; font-size: 0.78rem; }
@@ -166,12 +168,23 @@ a.pastilla:hover { text-decoration: none; filter: brightness(1.1); }
 .nav-movil a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; color: var(--texto-3); font-size: 0.6rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .nav-movil a:hover { text-decoration: none; }
 .nav-movil a.activo { color: var(--acento-tinta); }
-@media (max-width: 1240px) { .ocultar-medio { display: none; } }
-@media (max-width: 1100px) {
+/* Todo junto (menú, aviso, puntos, saldo y avatar) necesita unos 1500 px: por debajo se va recortando */
+@media (max-width: 1500px) { .ocultar-medio { display: none; } }
+@media (max-width: 1290px) {
   .cabecera-in { gap: 16px; }
+  .nav { gap: 0; }
   .nav a { padding: 0 8px; letter-spacing: 0.08em; }
 }
-@media (max-width: 980px) { .ocultar-estrecho { display: none; } }
+@media (max-width: 1160px) { .ocultar-estrecho { display: none; } }
+@media (max-width: 1040px) {
+  .nav a { padding: 0 6px; letter-spacing: 0.03em; }
+  .pastilla { padding: 0 8px; letter-spacing: 0.04em; }
+}
+@media (max-width: 960px) { .pastilla.puntos { display: none; } }
+@media (min-width: 761px) and (max-width: 850px) {
+  .nav a { padding: 0 4px; }
+  .pastilla .rotulo { display: none; }
+}
 @media (max-width: 760px) {
   .nav-movil { display: flex !important; }
   main { padding-bottom: 96px; }

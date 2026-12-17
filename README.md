@@ -291,7 +291,7 @@ puede aplicar con una jornada en curso. Para el siguiente split, añade su archi
 1. **Plantillas**: aplicar antes «Actualizar plantillas» (los jugadores sin ficha se quedan sin historial).
 2. **Historial**: trae de Leaguepedia la temporada anterior y la guarda resumida por split en `historico_jugador` e
    `historico_equipo` (V7), y cada partida en `historico_partida` (V8) para la gráfica del jugador. Se ve en las fichas como «Temporada 2026» y no suma puntos: son tablas aparte.
-3. **Reiniciar** (irreversible, hay que escribir `REINICIAR`): borra las jornadas anteriores al inicio de la temporada y deja
+3. **Reiniciar** (hay que escribir `REINICIAR`; antes, «Descargar copia de seguridad» da un SQL que al ejecutarlo lo deshace): borra las jornadas anteriores al inicio de la temporada y deja
    los equipos fantasy a 0 puntos, sin jugadores, mejoras ni movimientos y con el presupuesto inicial de su liga. El precio
    de cada jugador es 8 M × su media / la media de todos (entre 5 M y 12 M; con pocas partidas se acerca a 8 M).
 
@@ -381,7 +381,7 @@ las de `/api/admin` necesitan además rol ADMIN. Detalle completo en Swagger.
 **Admin 🔒**: `GET /admin/dashboard`, `/admin/actividad`, `/admin/usuarios?q=&estado=&pais=`,
 `GET /admin/usuarios/{id}`, `POST|DELETE /admin/usuarios/{id}/baneo`, `PUT /admin/usuarios/{id}/rol`,
 `DELETE /admin/usuarios/{id}`, `GET|POST /admin/jugadores`, `PUT /admin/jugadores/{id}`, `POST|GET /admin/jugadores/fotos/leaguepedia?todas=` (lanzar / estado),
-`POST|DELETE /admin/jugadores/{id}/bloqueo`, `GET|POST /admin/plantillas` (revisar / aplicar las del split), `GET /admin/temporada`, `POST /admin/temporada/historial`, `POST /admin/temporada/reiniciar`, `POST|PUT /admin/equipos-pro`, `POST|PUT|DELETE /admin/jornadas`,
+`POST|DELETE /admin/jugadores/{id}/bloqueo`, `GET|POST /admin/plantillas` (revisar / aplicar las del split), `GET /admin/temporada`, `POST /admin/temporada/historial`, `GET /admin/temporada/copia`, `POST /admin/temporada/reiniciar`, `POST|PUT /admin/equipos-pro`, `POST|PUT|DELETE /admin/jornadas`,
 `POST /admin/jornadas/{id}/iniciar`, `/importar/leaguepedia`, `/importar/csv`, `GET /previsualizacion`,
 `POST /finalizar`, `GET /admin/automatizacion`, `POST /admin/automatizacion/ejecutar`, `DELETE /admin/partidas/{id}`, `GET|POST|PUT /admin/mejoras`,
 `GET|POST|PUT|DELETE /admin/noticias`, `GET /admin/noticias/fuentes`, `POST /admin/noticias/importar`, `GET /admin/reportes?estado=`, `POST /admin/reportes/{id}/resolver`

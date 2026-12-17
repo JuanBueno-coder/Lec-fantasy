@@ -22,6 +22,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /** Panel de administración. Todo /api/admin/** exige rol ADMIN (ver SecurityConfig). */
@@ -41,12 +42,15 @@ public class AdminController {
     private final PlantillasService plantillas;
     private final TemporadaService temporada;
     private final HistoricoService historico;
+    private final CopiaTemporadaService copiaTemporada;
 
     public AdminController(AdminUsuarioService usuarios, JugadorService jugadores, JornadaService jornadas,
                            MejoraService mejoras, NoticiaService noticias, ReporteService reportes,
                            AutomatizacionJornadas automatizacion, FotoJugadorService fotos,
                            NoticiasExternasService noticiasExternas, PlantillasService plantillas,
-                           TemporadaService temporada, HistoricoService historico) {
+                           TemporadaService temporada, HistoricoService historico,
+                           CopiaTemporadaService copiaTemporada) {
+        this.copiaTemporada = copiaTemporada;
         this.temporada = temporada;
         this.historico = historico;
         this.plantillas = plantillas;
@@ -199,6 +203,12 @@ public class AdminController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     public EstadoImportacionDto traerHistorial(@AuthenticationPrincipal AuthUser admin) {
         return historico.lanzar(admin);
+    }
+
+    /** Archivo SQL con lo que cambia el reinicio, para poder deshacerlo. */
+    @GetMapping(value = "/temporada/copia", produces = "application/sql")
+    public byte[] copiaTemporada() {
+        return copiaTemporada.generar().getBytes(StandardCharsets.UTF_8);
     }
 
     /** Irreversible: borra la temporada anterior y pone a cero todos los equipos fantasy. */

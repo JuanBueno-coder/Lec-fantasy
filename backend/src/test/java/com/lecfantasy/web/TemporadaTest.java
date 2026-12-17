@@ -9,8 +9,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -21,6 +24,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
 import java.util.List;
 import java.util.Map;
 
@@ -29,6 +33,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Cambio de temporada: historial de la anterior, borrado de sus jornadas y reinicio de los equipos fantasy. */
 @SpringBootTest
@@ -46,6 +51,9 @@ class TemporadaTest {
 
     @Autowired
     private OraclesElixirParser parser;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     @MockitoBean
     private LeaguepediaClient leaguepedia;
@@ -113,6 +121,14 @@ class TemporadaTest {
         assertThat(ficha.get("jugador").get("partidasJugadas").asInt()).isEqualTo(2);
         assertThat(enviar(get("/api/equipos-pro/equipo alfa"), null, null, 200).get("temporadas")).hasSize(3);
 
+        // Copia de lo que cambia el reinicio, sin datos personales
+        mvc.perform(get("/api/admin/temporada/copia")).andExpect(status().isUnauthorized());
+        String copia = mvc.perform(get("/api/admin/temporada/copia").header(HttpHeaders.AUTHORIZATION, "Bearer " + admin))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(copia).contains("Semana 1 winter split").contains("INSERT INTO plantilla_jugador").doesNotContain("admin@test.com");
+        JsonNode equipoAntes = enviar(get("/api/equipos/" + equipo), admin, null, 200);
+        JsonNode jugadorAntes = enviar(get("/api/jugadores/" + jugador), null, null, 200);
+
         enviar(post("/api/admin/temporada/reiniciar"), admin, Map.of("confirmacion", "si"), 400);
         JsonNode hecho = enviar(post("/api/admin/temporada/reiniciar"), admin, Map.of("confirmacion", "REINICIAR"), 200);
         assertThat(hecho.get("jornadas").asInt()).isEqualTo(1);
@@ -142,6 +158,15 @@ class TemporadaTest {
         enviar(post("/api/admin/jornadas/" + nueva + "/finalizar"), admin, null, 200);
         assertThat(enviar(get("/api/admin/temporada"), admin, null, 200).get("bloqueo").asText()).contains("2027");
         enviar(post("/api/admin/temporada/reiniciar"), admin, Map.of("confirmacion", "REINICIAR"), 409);
+
+        // Y la copia lo deja todo como estaba
+        jdbc.execute((Connection c) -> {
+            ScriptUtils.executeSqlScript(c, new ByteArrayResource(copia.getBytes(StandardCharsets.UTF_8)));
+            return null;
+        });
+        assertThat(enviar(get("/api/jornadas"), null, null, 200)).hasSize(2);
+        assertThat(enviar(get("/api/equipos/" + equipo), admin, null, 200)).isEqualTo(equipoAntes);
+        assertThat(enviar(get("/api/jugadores/" + jugador), null, null, 200)).isEqualTo(jugadorAntes);
     }
 
     private JsonNode traerHistorial(String admin) throws Exception {
