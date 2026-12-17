@@ -32,9 +32,9 @@
                 <span v-if="p.estado === 'running'" class="chip chip-solido">Directo</span>
                 <template v-else>{{ AVISO[p.estado] || hora(p.fecha) }}</template>
               </span>
-              <span class="lado izq" :class="{ gana: gana(p, p.equipoA) }"><InsigniaEquipo :equipo="p.equipoA" nombre="siglas" /></span>
+              <span class="lado izq" :class="{ gana: gana(p, p.equipoA) }"><InsigniaEquipo :equipo="p.equipoA" nombre="siglas" enlace /></span>
               <span class="marcador">{{ conMarcador(p) ? `${p.marcadorA} – ${p.marcadorB}` : 'vs' }}</span>
-              <span class="lado" :class="{ gana: gana(p, p.equipoB) }"><InsigniaEquipo :equipo="p.equipoB" nombre="siglas" /></span>
+              <span class="lado" :class="{ gana: gana(p, p.equipoB) }"><InsigniaEquipo :equipo="p.equipoB" nombre="siglas" enlace /></span>
               <span class="tenue formato">Bo{{ p.mejorDe }}</span>
             </div>
           </section>

@@ -29,6 +29,14 @@ public interface EstadisticaRepository extends JpaRepository<EstadisticaJugadorP
             """)
     List<EstadisticaJugadorPartida> findByJugador(@Param("jugadorId") Long jugadorId);
 
+    /** Estadísticas de los jugadores de un equipo de la LEC en las partidas que jugaron con él. */
+    @Query("""
+            select e from EstadisticaJugadorPartida e join fetch e.partida p join fetch p.jornada
+            left join fetch p.equipoAzul left join fetch p.equipoRojo
+            where e.equipoPro.id = :equipoId order by p.fechaHora desc, p.id desc
+            """)
+    List<EstadisticaJugadorPartida> findByEquipoPro(@Param("equipoId") Long equipoId);
+
     /** Veces que se ha elegido un campeón en partidas anteriores a una fecha (mejora Inventor). */
     @Query("""
             select count(e) from EstadisticaJugadorPartida e

@@ -354,7 +354,7 @@ las de `/api/admin` necesitan además rol ADMIN. Detalle completo en Swagger.
 
 **Usuario 🔒**: `GET|PUT /usuarios/me`, `PUT /usuarios/me/apariencia` (`{ tema: OSCURO|CLARO, colorAcento: "#RRGGBB" }`), `PUT /usuarios/me/password`, `GET /usuarios/{id}`, `POST /reportes`
 
-**Público**: `GET /calendario?completo=` (calendario oficial + PandaScore), `GET /semana` (top 5 de la última jornada y los que más suben y bajan de precio), `GET /equipos-pro`, `/jugadores?posicion=&equipoId=&q=`, `/jugadores/{id}`, `/jugadores/{id}/foto`, `/jornadas`,
+**Público**: `GET /calendario?completo=` (calendario oficial + PandaScore), `GET /semana` (top 5 de la última jornada y los que más suben y bajan de precio), `GET /equipos-pro`, `/equipos-pro/{id, siglas o nombre}` (ficha: plantilla y partidas), `/jugadores?posicion=&equipoId=&q=`, `/jugadores/{id}`, `/jugadores/{id}/foto`, `/jornadas`,
 `/jornadas/{id}/partidas`, `/partidas/{id}`, `/mejoras`, `/noticias`, `/noticias/{id}`, `/ligas/publicas`
 
 **Ligas 🔒**: `GET /ligas/mias`, `POST /ligas`, `POST /ligas/unirse` (código), `GET /ligas/{id}`,

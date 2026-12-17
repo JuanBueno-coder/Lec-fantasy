@@ -99,6 +99,21 @@ class FlujoCompletoTest {
         }
         assertThat(jug).hasSize(10);
 
+        // ---------- Ficha de un equipo de la LEC ----------
+        JsonNode alfa = enviar(get("/api/equipos-pro/equipo alfa"), null, null, 200); // sin siglas: por nombre
+        assertThat(alfa.get("equipo").get("nombre").asText()).isEqualTo("Equipo Alfa");
+        assertThat(alfa.get("plantilla")).hasSize(5);
+        assertThat(alfa.get("plantilla").get(0).get("nickname").asText()).isEqualTo("AlfaTop");
+        assertThat(alfa.get("plantilla").get(4).get("nickname").asText()).isEqualTo("AlfaSup");
+        assertThat(alfa.get("partidas")).hasSize(2);
+        JsonNode primera = alfa.get("partidas").get(1); // la más antigua va al final
+        assertThat(primera.get("victoria").asBoolean()).isTrue();
+        assertThat(primera.get("rival").get("nombre").asText()).isNotEqualTo("Equipo Alfa");
+        assertThat(primera.get("kills").asInt()).isPositive();
+        long alfaId = alfa.get("equipo").get("id").asLong();
+        assertThat(enviar(get("/api/equipos-pro/" + alfaId), null, null, 200)).isEqualTo(alfa);
+        enviar(get("/api/equipos-pro/XYZ"), null, null, 404);
+
         // ---------- Liga privada ----------
         JsonNode liga = enviar(post("/api/ligas"), ana, Map.of("nombre", "Liga Amigos", "tipo", "PRIVADO",
                 "presupuestoInicial", 50000000, "maxParticipantes", 10, "nombreEquipo", "Los de Ana"), 201);

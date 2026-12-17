@@ -87,7 +87,7 @@ const enlaces = computed(() => [
   { texto: 'Mi equipo', corto: 'Equipo', to: '/mi-equipo', icono: 'equipo', activo: en('equipo') },
   { texto: 'Mercado', to: '/mercado', icono: 'mercado', activo: en('mercado', 'jugador') },
   { texto: 'Mis ligas', corto: 'Ligas', to: '/ligas', icono: 'ligas', activo: en('ligas', 'liga') },
-  { texto: 'Estadísticas', corto: 'Stats', to: '/estadisticas', icono: 'estadisticas', activo: en('estadisticas', 'partida', 'jornadas') },
+  { texto: 'Estadísticas', corto: 'Stats', to: '/estadisticas', icono: 'estadisticas', activo: en('estadisticas', 'partida', 'jornadas', 'equipo-pro') },
   { texto: 'Mi cuenta', corto: 'Cuenta', to: '/perfil', icono: 'cuenta', activo: en('perfil') }
 ])
 const enlacesMovil = computed(() => enlaces.value.slice(0, 5))
