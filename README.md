@@ -86,7 +86,7 @@ MySQL. `FlujoCompletoTest` recorre el juego entero: registro, liga privada, fich
 alineación, mejora, importación del CSV, cierre de jornada, baneo, bloqueo de jugador,
 login con Google, reportes, noticias y borrado de usuario.
 
-> `AutomatizacionTest` y `CalendarioTest` comprueban el modo automático y PandaScore; `FotosTest` y
+> `AutomatizacionTest` y `CalendarioTest` comprueban el modo automático y PandaScore; `CalendarioOficialTest`, el calendario de 2027; `FotosTest` y
 > `LeaguepediaFotosClientTest`, las fotos de Leaguepedia (con el cliente simulado, sin red).
 
 ---
@@ -223,31 +223,43 @@ El backend lleva las jornadas solo, con datos de Leaguepedia (`service/Automatiz
 
 - **Cada hora**: si hoy es la fecha de inicio de una jornada programada (y no hay otra en curso), la
   **inicia** → se cierran el mercado y las alineaciones.
-- **Cada lunes a las 9:00** (hora de Madrid): para cada jornada en curso que ya ha terminado,
+- **Cada día a las 9:00** (hora de Madrid; en 2027 las semanas de la LEC acaban en lunes y la siguiente empieza el jueves): para cada jornada en curso que ya ha terminado,
   **importa** sus partidas de Leaguepedia y la **finaliza** (puntos, mejoras y precios). Si Leaguepedia
   todavía no las tiene, la deja en curso y lo reintenta en la siguiente ejecución.
 - Todo queda en el registro de actividad como «El sistema (automático)». En **Administración → Jornadas**
   se ve el estado, la última ejecución y un botón **Ejecutar ahora** (`POST /api/admin/automatizacion/ejecutar`).
 
-- **Cada día a las 8:30**, si hay key de PandaScore (ver abajo): **crea las jornadas** de las próximas 3 semanas
-  con partidos de la LEC (una por semana, del primer al último partido) y copia logos y siglas a los equipos.
+- **Al arrancar y cada día a las 8:30**: **crea las jornadas** del calendario oficial (una por semana, del primer al
+  último partido). Si hay key de PandaScore (ver abajo), también las de las próximas 3 semanas que no estén en él
+  (roadtrip, playoffs...), y copia logos y siglas a los equipos.
 
-Con PandaScore el administrador no tiene que hacer nada; sin él, solo **crear las jornadas con sus fechas** (y, si quiere,
-la página de Leaguepedia). Se configura con variables de entorno:
+El administrador no tiene que hacer nada; sin PandaScore, solo **crear las jornadas que no estén en el calendario
+oficial** (y, si quiere, la página de Leaguepedia). Se configura con variables de entorno:
 
 | Variable | Por defecto | Qué hace |
 |---|---|---|
 | `AUTOMATIZACION_HABILITADA` | `true` | `false` para gestionar las jornadas a mano |
-| `AUTOMATIZACION_CRON_IMPORTACION` | `0 0 9 * * MON` | cuándo importar y cerrar (segundo minuto hora día mes día-semana) |
+| `AUTOMATIZACION_CRON_IMPORTACION` | `0 0 9 * * *` | cuándo importar y cerrar (segundo minuto hora día mes día-semana) |
 | `AUTOMATIZACION_CRON_INICIO` | `0 5 * * * *` | cada cuánto comprobar si toca iniciar una jornada |
 | `AUTOMATIZACION_FINALIZAR` | `true` | `false` para que solo importe y el admin revise los puntos antes de cerrar |
+
+### Calendario oficial
+
+Los partidos publicados por la LEC están en `backend/src/main/resources/calendario/lec-2027-winter.json` (41 partidos al
+mejor de 3, semanas 1 a 4, hora de Madrid). Se ven en **Calendario** (menú de usuario) y los próximos en el Inicio.
+`GET /api/calendario` da los próximos y `GET /api/calendario?completo=true` también los ya jugados, así que la app
+Android usa los mismos datos. Para el siguiente split, añade su archivo y cambia `app.calendario.archivo` en
+`application.yml`.
+
+Con PandaScore, cada partido oficial se une al suyo (mismos equipos, hasta 7 días de diferencia) para tener el marcador y la
+hora real si se aplaza. Un aplazamiento no cambia las fechas de una jornada ya creada: edítalas en Administración → Jornadas.
 
 ### Calendario con PandaScore (opcional)
 
 [PandaScore](https://pandascore.co) da gratis (plan *Fixtures Only*) el calendario y los resultados de la LEC,
 pero **no** las estadísticas de cada jugador, así que los puntos siguen saliendo de Leaguepedia / Oracle's Elixir.
-Con la key, la web muestra en el panel los **próximos partidos** (con cuántos jugadores tuyos juegan) y las
-jornadas se crean solas.
+Con la key, el calendario oficial se completa con marcadores, partidos en directo, cambios de hora y las semanas que aún
+no están en él.
 
 1. Copia tu token de https://app.pandascore.co/dashboard.
 2. Ponlo **solo** como variable de entorno del backend: `PANDASCORE_TOKEN=...` (Railway → Variables;
@@ -258,8 +270,8 @@ jornadas se crean solas.
 El panel guarda el calendario 15 minutos en memoria para no gastar peticiones (el plan gratuito permite 1.000/hora).
 
 > Leaguepedia no incluye multikills ni first blood: con el modo automático las mejoras de Triple/Quadra/Penta
-> Kill y First Blood no se cumplen nunca. Si las usas, sube el CSV de Oracle's Elixir antes del lunes
-> (o pon `AUTOMATIZACION_FINALIZAR=false` y cierra a mano tras subirlo).
+> Kill y First Blood no se cumplen nunca. Si las usas, sube el CSV de Oracle's Elixir antes de las 9:00
+> del día siguiente al último partido > (o pon `AUTOMATIZACION_FINALIZAR=false` y cierra a mano tras subirlo).
 
 > Usa una sola fuente por jornada: Leaguepedia y Oracle's Elixir identifican las partidas de
 > forma distinta y se contarían dos veces.
@@ -334,7 +346,7 @@ las de `/api/admin` necesitan además rol ADMIN. Detalle completo en Swagger.
 
 **Usuario 🔒**: `GET|PUT /usuarios/me`, `PUT /usuarios/me/apariencia` (`{ tema: OSCURO|CLARO, colorAcento: "#RRGGBB" }`), `PUT /usuarios/me/password`, `GET /usuarios/{id}`, `POST /reportes`
 
-**Público**: `GET /calendario` (próximos partidos, PandaScore), `GET /semana` (top 5 de la última jornada y los que más suben y bajan de precio), `GET /equipos-pro`, `/jugadores?posicion=&equipoId=&q=`, `/jugadores/{id}`, `/jugadores/{id}/foto`, `/jornadas`,
+**Público**: `GET /calendario?completo=` (calendario oficial + PandaScore), `GET /semana` (top 5 de la última jornada y los que más suben y bajan de precio), `GET /equipos-pro`, `/jugadores?posicion=&equipoId=&q=`, `/jugadores/{id}`, `/jugadores/{id}/foto`, `/jornadas`,
 `/jornadas/{id}/partidas`, `/partidas/{id}`, `/mejoras`, `/noticias`, `/noticias/{id}`, `/ligas/publicas`
 
 **Ligas 🔒**: `GET /ligas/mias`, `POST /ligas`, `POST /ligas/unirse` (código), `GET /ligas/{id}`,

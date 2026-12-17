@@ -139,7 +139,7 @@ public class PandaScoreClient {
         }
         return new PartidoCalendario(n.path("id").asLong(), Instant.parse(fecha), n.path("status").asText("not_started"),
                 a, b, marcadorA, marcadorB, n.hasNonNull("winner_id") ? n.get("winner_id").asLong() : null,
-                n.path("number_of_games").asInt(1), competicion);
+                n.path("number_of_games").asInt(1), competicion, null);
     }
 
     private static PartidoCalendario.Equipo equipo(JsonNode o) {

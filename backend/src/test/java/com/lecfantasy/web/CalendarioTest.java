@@ -98,7 +98,7 @@ class CalendarioTest {
 
     private static PartidoCalendario partido(long id, LocalDate dia, Equipo a, Equipo b) {
         Instant hora = dia.atTime(18, 0).atZone(MADRID).toInstant();
-        return new PartidoCalendario(id, hora, "not_started", a, b, null, null, null, 1, "Versus 2027");
+        return new PartidoCalendario(id, hora, "not_started", a, b, null, null, null, 1, "Versus 2027", null);
     }
 
     private JsonNode enviar(MockHttpServletRequestBuilder peticion, String token, Object cuerpo, int estadoEsperado)

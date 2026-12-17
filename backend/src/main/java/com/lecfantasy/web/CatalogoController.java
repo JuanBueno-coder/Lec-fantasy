@@ -51,12 +51,12 @@ public class CatalogoController {
     }
 
     /**
-     * Próximos partidos de la LEC (y los de las últimas 12 horas) según PandaScore.
-     * Lista vacía si no hay PANDASCORE_TOKEN. La key se queda en el servidor.
+     * Próximos partidos de la LEC (y los de las últimas 12 horas); con completo=true, también los ya
+     * jugados. Calendario oficial más los datos de PandaScore; la key se queda en el servidor.
      */
     @GetMapping("/calendario")
-    public List<PartidoCalendario> calendario() {
-        return calendario.proximos();
+    public List<PartidoCalendario> calendario(@RequestParam(defaultValue = "false") boolean completo) {
+        return completo ? calendario.todos() : calendario.proximos();
     }
 
     /** «La semana en la LEC»: top de la última jornada jugada y los que más suben y bajan de precio. */

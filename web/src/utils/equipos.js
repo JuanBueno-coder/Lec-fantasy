@@ -6,6 +6,7 @@ const COLORES = {
   MKOI: '#7B2FD9',
   KOI: '#7B2FD9',
   BDS: '#EE1C8E',
+  SHFT: '#EE1C8E',
   TH: '#C9A227',
   VIT: '#F2DB00',
   GX: '#12A89D',
@@ -20,7 +21,7 @@ const COLORES = {
 const SIGLAS_POR_NOMBRE = [
   [/g2/i, 'G2'], [/fnatic/i, 'FNC'], [/karmine/i, 'KC'], [/koi|mad lions/i, 'MKOI'], [/bds/i, 'BDS'],
   [/heretics/i, 'TH'], [/vitality/i, 'VIT'], [/giantx|giants/i, 'GX'], [/sk gaming/i, 'SK'], [/navi|natus/i, 'NAVI'],
-  [/rogue/i, 'RGE'], [/excel/i, 'XL'], [/astralis/i, 'AST']
+  [/shifters/i, 'SHFT'], [/rogue/i, 'RGE'], [/excel/i, 'XL'], [/astralis/i, 'AST']
 ]
 
 export function siglasEquipo(equipo) {

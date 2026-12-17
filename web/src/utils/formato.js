@@ -45,6 +45,26 @@ export function fechaHora(iso) {
   return aFecha(iso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })
 }
 
+const diaMadrid = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' })
+const diaLargo = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' })
+const soloHora = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' })
+
+/** Día en Madrid, "2027-01-15": comparable con las fechas de inicio y fin de una jornada. */
+export function diaIso(iso) {
+  return diaMadrid.format(aFecha(iso))
+}
+
+/** "Viernes, 15 de enero" (hora de Madrid) */
+export function diaTexto(iso) {
+  const t = diaLargo.format(aFecha(iso))
+  return t[0].toUpperCase() + t.slice(1)
+}
+
+/** "17:00" (hora de Madrid) */
+export function hora(iso) {
+  return soloHora.format(aFecha(iso))
+}
+
 export function hace(iso) {
   if (!iso) return ''
   const seg = Math.round((Date.now() - aFecha(iso).getTime()) / 1000)

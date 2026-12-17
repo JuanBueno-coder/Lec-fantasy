@@ -40,7 +40,7 @@
               </div>
               <div class="bloque">
                 <RouterLink to="/perfil" @click="menu = false"><Icono nombre="cuenta" :tam="16" /> Mi cuenta y apariencia</RouterLink>
-                <RouterLink to="/jornadas" @click="menu = false"><Icono nombre="calendario" :tam="16" /> Jornadas</RouterLink>
+                <RouterLink to="/jornadas" @click="menu = false"><Icono nombre="calendario" :tam="16" /> Calendario</RouterLink>
                 <RouterLink to="/noticias" @click="menu = false"><Icono nombre="noticias" :tam="16" /> Noticias</RouterLink>
                 <RouterLink v-if="auth.esAdmin" to="/admin" @click="menu = false"><Icono nombre="escudo" :tam="16" /> Administración</RouterLink>
                 <button @click="salir"><Icono nombre="salir" :tam="16" /> Cerrar sesión</button>
