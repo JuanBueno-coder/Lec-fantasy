@@ -37,7 +37,7 @@
 
       <section class="tarjeta peligro">
         <h2>3. Reiniciar</h2>
-        <p class="muted">Borra la temporada {{ e.anterior }} del juego y todos empiezan igual. <b>No se puede deshacer.</b></p>
+        <p class="muted">Borra la temporada {{ e.anterior }} del juego y todos empiezan igual. <b>No se puede deshacer sin una copia.</b></p>
         <ul class="lista">
           <li>{{ e.jornadas.length === 1 ? 'Se borra 1 jornada' : `Se borran ${e.jornadas.length} jornadas` }} con sus partidas y puntos<template v-if="e.jornadas.length">: {{ e.jornadas.join(', ') }}</template>.</li>
           <li>Los {{ e.equiposFantasy }} equipos fantasy quedan a 0 puntos, sin jugadores ({{ e.fichajes }} fichajes) y con el presupuesto inicial de su liga.</li>
@@ -45,6 +45,12 @@
           <li>Los precios pasan a ser los de la tabla. Se borra su evolución anterior.</li>
           <li>Se conservan usuarios, ligas, noticias y las jornadas de {{ e.nueva }}.</li>
         </ul>
+        <div class="copia">
+          <button type="button" class="btn btn-borde btn-peque" :disabled="descargando" @click="descargarCopia">
+            {{ descargando ? 'Preparando copia…' : copiaHecha ? '✓ Copia descargada' : 'Descargar copia de seguridad' }}
+          </button>
+          <span class="tenue">Archivo SQL con todo lo que cambia el reinicio. Ejecutarlo en la base de datos lo deja como está ahora.</span>
+        </div>
         <Alerta v-if="e.bloqueo" :mensaje="e.bloqueo" tipo="aviso" />
         <form v-else class="confirmar" @submit.prevent="reiniciar">
           <div class="campo">
@@ -94,6 +100,8 @@ const mensaje = ref('')
 const mensajeTipo = ref('ok')
 const confirmacion = ref('')
 const ocupado = ref(false)
+const descargando = ref(false)
+const copiaHecha = ref(false)
 const imp = computed(() => e.value?.importacion || {})
 let temporizador = null
 
@@ -126,6 +134,25 @@ async function traer() {
   }
 }
 
+async function descargarCopia() {
+  mensaje.value = ''
+  descargando.value = true
+  try {
+    const sql = await api.get('/admin/temporada/copia', undefined, { comoTexto: true })
+    const url = URL.createObjectURL(new Blob([sql], { type: 'application/sql' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `lec-fantasy-copia-${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}.sql`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
+    copiaHecha.value = true
+  } catch (err) {
+    fallo(err)
+  } finally {
+    descargando.value = false
+  }
+}
+
 async function reiniciar() {
   mensaje.value = ''
   ocupado.value = true
@@ -151,6 +178,7 @@ onUnmounted(() => clearTimeout(temporizador))
 h2 { margin: 0 0 6px; }
 .lista { margin: 0 0 16px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .peligro { border-color: var(--rojo, #e5484d); }
+.copia { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .confirmar { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .confirmar .campo { flex: 1; min-width: 220px; max-width: 340px; margin: 0; }
 </style>

@@ -68,6 +68,7 @@ async function peticion(metodo, ruta, cuerpo, opciones = {}) {
     const mensaje = datos?.message || mensajePorDefecto(respuesta.status)
     throw new ApiError(respuesta.status, mensaje, datos?.campos)
   }
+  if (opciones.comoTexto) return texto
   return datos
 }
 
