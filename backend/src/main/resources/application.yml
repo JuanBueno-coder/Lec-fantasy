@@ -88,6 +88,8 @@ app:
   # Calendario oficial de la LEC (src/main/resources). PandaScore lo completa con marcadores y cambios de hora.
   calendario:
     archivo: calendario/lec-2027-winter.json
+  # Plantillas del split (src/main/resources), para el botón «Actualizar plantillas» de administración.
+  plantillas: plantillas/lec-2027-winter.json
   # Noticias de los canales oficiales de la LEC (ver service/noticias). Ninguna key va en el código.
   noticias:
     automaticas: ${NOTICIAS_AUTOMATICAS:true}

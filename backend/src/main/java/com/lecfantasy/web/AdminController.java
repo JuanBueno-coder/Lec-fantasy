@@ -8,6 +8,7 @@ import com.lecfantasy.dto.CatalogoDtos.*;
 import com.lecfantasy.dto.JornadaDtos.*;
 import com.lecfantasy.dto.NoticiaDtos.NoticiaDto;
 import com.lecfantasy.dto.NoticiaDtos.NoticiaRequest;
+import com.lecfantasy.dto.PlantillasDtos.*;
 import com.lecfantasy.dto.ReporteDtos.ReporteDto;
 import com.lecfantasy.dto.ReporteDtos.ResolverReporteRequest;
 import com.lecfantasy.security.AuthUser;
@@ -36,11 +37,13 @@ public class AdminController {
     private final ReporteService reportes;
     private final AutomatizacionJornadas automatizacion;
     private final FotoJugadorService fotos;
+    private final PlantillasService plantillas;
 
     public AdminController(AdminUsuarioService usuarios, JugadorService jugadores, JornadaService jornadas,
                            MejoraService mejoras, NoticiaService noticias, ReporteService reportes,
                            AutomatizacionJornadas automatizacion, FotoJugadorService fotos,
-                           NoticiasExternasService noticiasExternas) {
+                           NoticiasExternasService noticiasExternas, PlantillasService plantillas) {
+        this.plantillas = plantillas;
         this.noticiasExternas = noticiasExternas;
         this.fotos = fotos;
         this.automatizacion = automatizacion;
@@ -151,6 +154,18 @@ public class AdminController {
     @GetMapping("/jugadores/fotos/leaguepedia")
     public FotoJugadorService.EstadoFotos estadoFotos() {
         return fotos.estado();
+    }
+
+    /** Compara los jugadores con las plantillas del split: cambios de equipo, altas y bajas. No cambia nada. */
+    @GetMapping("/plantillas")
+    public RevisionDto revisarPlantillas() {
+        return plantillas.revisar();
+    }
+
+    /** Aplica los cambios, altas y bajas que el administrador ha dejado marcados. */
+    @PostMapping("/plantillas")
+    public AplicadoDto aplicarPlantillas(@AuthenticationPrincipal AuthUser admin, @Valid @RequestBody AplicarRequest req) {
+        return plantillas.aplicar(admin, req);
     }
 
     @PostMapping("/equipos-pro")

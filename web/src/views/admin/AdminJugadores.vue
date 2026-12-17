@@ -6,6 +6,7 @@
         <button class="btn btn-borde" :disabled="trayendo" @click="traerFotos">
           {{ trayendo ? 'Trayendo fotos…' : 'Traer fotos de Leaguepedia' }}
         </button>
+        <button class="btn btn-borde" @click="modalPlantillas = true">Actualizar plantillas</button>
         <button class="btn" @click="abrir(null)">Nuevo jugador</button>
       </div>
     </div>
@@ -41,6 +42,8 @@
         </tbody>
       </table>
     </div>
+
+    <ModalPlantillas :abierto="modalPlantillas" @cerrar="modalPlantillas = false" @aplicado="plantillasAplicadas" />
 
     <Modal :abierto="modal" :titulo="form.id ? `Editar ${form.nickname}` : 'Nuevo jugador'" @cerrar="modal = false">
       <form class="pila" @submit.prevent="guardar">
@@ -82,6 +85,7 @@ import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import Alerta from '../../components/Alerta.vue'
 import AvatarJugador from '../../components/AvatarJugador.vue'
 import Modal from '../../components/Modal.vue'
+import ModalPlantillas from '../../components/ModalPlantillas.vue'
 import Posicion from '../../components/Posicion.vue'
 import { api } from '../../api/cliente'
 import { millones, puntos, POSICIONES, NOMBRE_POSICION } from '../../utils/formato'
@@ -91,6 +95,7 @@ const equipos = ref([])
 const texto = ref('')
 const posicion = ref('')
 const modal = ref(false)
+const modalPlantillas = ref(false)
 const errorModal = ref('')
 const mensaje = ref('')
 const mensajeTipo = ref('ok')
@@ -129,6 +134,13 @@ async function guardar() {
   } catch (e) {
     errorModal.value = e.message
   }
+}
+
+function plantillasAplicadas(r) {
+  modalPlantillas.value = false
+  mensajeTipo.value = 'ok'
+  mensaje.value = `Plantillas actualizadas: ${r.cambios} cambios, ${r.altas} altas y ${r.bajas} bajas.`
+  cargar()
 }
 
 async function traerFotos() {
