@@ -1,0 +1,15 @@
+{
+  "nombre": "LEC Winter 2027",
+  "equipos": [
+    { "siglas": "G2", "nombre": "G2 Esports", "jugadores": { "TOP": ["Rooster"], "JNG": ["Lyncas"], "MID": ["Caps"], "ADC": ["Hans Sama"], "SUP": ["Mikyx"] } },
+    { "siglas": "KC", "nombre": "Karmine Corp", "jugadores": { "TOP": ["Canna"], "JNG": ["SkewMond"], "MID": ["kyeahoo"], "ADC": ["Caliste"], "SUP": ["Busio"] } },
+    { "siglas": "MKOI", "nombre": "Movistar KOI", "jugadores": { "TOP": ["BrokenBlade"], "JNG": ["Elyoya"], "MID": ["Jojopyun"], "ADC": ["Carzzy"], "SUP": ["Alvaro"] } },
+    { "siglas": "FNC", "nombre": "Fnatic", "jugadores": { "TOP": ["Soboro"], "JNG": ["Yike"], "MID": ["Vladi"], "ADC": ["Doggo"], "SUP": ["Labrov"] } },
+    { "siglas": "GX", "nombre": "GiantX", "jugadores": { "TOP": ["Myrwn"], "JNG": ["Thayger"], "MID": ["Feisty"], "ADC": ["Harpoon"], "SUP": ["Piero"] } },
+    { "siglas": "NAVI", "nombre": "Natus Vincere", "jugadores": { "TOP": ["Zest"], "JNG": ["Rhilech"], "MID": ["Karis"], "ADC": ["Supa"], "SUP": ["Parus"] } },
+    { "siglas": "SHFT", "nombre": "Shifters", "jugadores": { "TOP": ["Adam"], "JNG": ["Daglas"], "MID": ["Kamiloo"], "ADC": ["SamD"], "SUP": ["Fleshy"] } },
+    { "siglas": "SK", "nombre": "SK Gaming", "jugadores": { "TOP": ["Kryze"], "JNG": ["Zicssi"], "MID": ["SlowQ"], "ADC": ["3XA"], "SUP": ["Lospa"] } },
+    { "siglas": "TH", "nombre": "Team Heretics", "jugadores": { "TOP": ["Tracyn"], "JNG": ["Razork"], "MID": ["Jackies"], "ADC": ["Hype"], "SUP": ["Jun"] } },
+    { "siglas": "VIT", "nombre": "Team Vitality", "jugadores": { "TOP": ["Gakgos"], "JNG": ["Sheo"], "MID": ["Guti"], "ADC": ["Jopa"], "SUP": ["Targamas"] } }
+  ]
+}

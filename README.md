@@ -276,6 +276,14 @@ El panel guarda el calendario 15 minutos en memoria para no gastar peticiones (e
 > Usa una sola fuente por jornada: Leaguepedia y Oracle's Elixir identifican las partidas de
 > forma distinta y se contarían dos veces.
 
+### Plantillas de cada split
+
+**Administración → Jugadores y precios → Actualizar plantillas** compara los jugadores con la lista del split
+(`backend/src/main/resources/plantillas/lec-2027-winter.json`) y enseña cambios de equipo, altas y bajas para
+desmarcar lo que no se quiera aplicar. Las bajas se bloquean (salen de las plantillas y se devuelve su valor). No se
+puede aplicar con una jornada en curso. Para el siguiente split, añade su archivo y cambia `app.plantillas` en
+`application.yml`. Cada rol admite varios jugadores, por si hay suplentes.
+
 ### Fotos de los jugadores (Leaguepedia · Cargo)
 
 Las fotos salen de la ficha de cada jugador en Leaguepedia (`service/importer/LeaguepediaFotosClient.java`):
@@ -359,7 +367,7 @@ las de `/api/admin` necesitan además rol ADMIN. Detalle completo en Swagger.
 **Admin 🔒**: `GET /admin/dashboard`, `/admin/actividad`, `/admin/usuarios?q=&estado=&pais=`,
 `GET /admin/usuarios/{id}`, `POST|DELETE /admin/usuarios/{id}/baneo`, `PUT /admin/usuarios/{id}/rol`,
 `DELETE /admin/usuarios/{id}`, `GET|POST /admin/jugadores`, `PUT /admin/jugadores/{id}`, `POST|GET /admin/jugadores/fotos/leaguepedia?todas=` (lanzar / estado),
-`POST|DELETE /admin/jugadores/{id}/bloqueo`, `POST|PUT /admin/equipos-pro`, `POST|PUT|DELETE /admin/jornadas`,
+`POST|DELETE /admin/jugadores/{id}/bloqueo`, `GET|POST /admin/plantillas` (revisar / aplicar las del split), `POST|PUT /admin/equipos-pro`, `POST|PUT|DELETE /admin/jornadas`,
 `POST /admin/jornadas/{id}/iniciar`, `/importar/leaguepedia`, `/importar/csv`, `GET /previsualizacion`,
 `POST /finalizar`, `GET /admin/automatizacion`, `POST /admin/automatizacion/ejecutar`, `DELETE /admin/partidas/{id}`, `GET|POST|PUT /admin/mejoras`,
 `GET|POST|PUT|DELETE /admin/noticias`, `GET /admin/noticias/fuentes`, `POST /admin/noticias/importar`, `GET /admin/reportes?estado=`, `POST /admin/reportes/{id}/resolver`
